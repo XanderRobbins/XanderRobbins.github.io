@@ -436,7 +436,7 @@ dialog[open] { animation: up .42s var(--ease); }
     <label class="line">Reach it by<input id="pby" type="date"></label>
     <h2>Outside the gym, you’re</h2>
     <div class="seg" id="pact"><button data-a="0">Mostly sitting</button><button data-a="1">Walking a bit</button><button data-a="2">On your feet</button></div>
-    <h2>Gym days</h2>
+    <h2>Days you usually train</h2>
     <div class="week" id="pdays"></div>
     <div class="glass" id="pout" hidden></div>
     <p class="note" id="pmsg" role="status"></p>
@@ -463,9 +463,7 @@ dialog[open] { animation: up .42s var(--ease); }
     </div>
     <div class="line"><span>Daily protein, grams</span><input id="gpro" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="0" aria-label="Daily protein, grams"></div>
     <p class="note">Leave rest days blank to use one number every day.</p>
-    <h2>Usual gym days</h2>
-    <div class="week" id="gdays"></div>
-    <p class="note">Logging a workout also makes it a gym day, and you can switch any day on the Today tab.</p>
+    <p class="note">Every day starts as a rest day and becomes a gym day when you log a workout. You can also switch it on the Today tab.</p>
     <h2>Home server</h2>
     <p class="note" id="sstate" role="status"></p>
     <div class="line"><input id="host" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Server address" placeholder="Server address"><button id="connect">Connect</button></div>
@@ -762,20 +760,20 @@ grip.onpointerup = grip.onpointercancel = e => { if (e.pointerId === finger) fin
 grip.addEventListener('touchstart', e => e.preventDefault(), {passive: false});
 $('orb').onclick = e => { if (e.target !== grip) spin += (Math.random() < .5 ? -1 : 1) * 3; };
 
-/* Gym days and rest days. A tap on Today decides; otherwise a logged workout does, then the usual weekdays. */
+/* Gym days and rest days. A day is a rest day until a workout is logged, unless it was switched by hand on Today. */
 const dayKind = d => store.recs[`day-${d}`]?.kind === 'day' ? store.recs[`day-${d}`].on : null;
 const split = () => { const g = goals(); return !!(g.cal && g.rest && g.rest !== g.cal); };
 const trained = () => new Set(Object.values(store.recs).filter(r => r.kind === 'lift' && !r.deleted).map(r => r.at.slice(0, 10)));
-const isGym = (d, did = trained()) => dayKind(d) ?? (did.has(d) || !!goals().days?.includes(toDate(d).getDay()));
+const isGym = (d, did = trained()) => dayKind(d) ?? did.has(d);
 const calGoal = (d, did) => { const g = goals(); return split() && !isGym(d, did) ? g.rest : g.cal; };
 $('kind').onclick = e => { const k = e.target.dataset.k, d = day ?? today(); if (k) put({id: `day-${d}`, kind: 'day', on: k === 'gym'}); };
 
 let week = new Set();
 const NAMES = Array.from({length: 7}, (_, i) => new Date(2023, 0, 1 + i));
 function drawWeek() {
-  for (const id of ['gdays', 'pdays']) $(id).innerHTML = NAMES.map((d, i) => `<button data-d="${i}" aria-pressed="${week.has(i)}" aria-label="${esc(d.toLocaleDateString([], {weekday: 'long'}))}">${esc(d.toLocaleDateString([], {weekday: 'narrow'}))}</button>`).join('');
+  $('pdays').innerHTML = NAMES.map((d, i) => `<button data-d="${i}" aria-pressed="${week.has(i)}" aria-label="${esc(d.toLocaleDateString([], {weekday: 'long'}))}">${esc(d.toLocaleDateString([], {weekday: 'narrow'}))}</button>`).join('');
 }
-$('gdays').onclick = $('pdays').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = Number(b.dataset.d); week.has(i) ? week.delete(i) : week.add(i); drawWeek(); drawPlan(); };
+$('pdays').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = Number(b.dataset.d); week.has(i) ? week.delete(i) : week.add(i); drawWeek(); drawPlan(); };
 
 /* Calorie calculator: Mifflin-St Jeor for resting burn, plus daily movement, plus about 250 calories a workout.
    500 calories a day is about a pound a week. */
@@ -823,6 +821,7 @@ function drawPlan() {
 }
 $('calc').onclick = () => {
   const p = goals().plan;
+  week = new Set(goals().days ?? []); drawWeek();
   who = {sex: p?.sex ?? '', active: p?.active ?? 0};
   $('page').value = p ? new Date().getFullYear() - p.born : ''; $('pft').value = p ? Math.floor(p.inches / 12) : ''; $('pin').value = p ? lbs(p.inches % 12) : '';
   $('pnow').value = p?.weight ?? ''; $('pgoal').value = p?.goal ?? '';
@@ -1152,6 +1151,9 @@ function saveLift() {
   const g = store.gym, d = draftLift(), old = lifts().find(l => l.session === g.session && l.ex === g.ex);
   const rec = {id: old?.id ?? crypto.randomUUID(), kind: 'lift', at: old?.at ?? g.at ?? stamp(new Date()), session: g.session, work: g.work, ...d};
   try { put(rec); } catch { toast('This phone’s storage is full, so that didn’t save.'); return; }
+  // A new exercise makes it a gym day, even if it was marked as rest earlier
+  const id = `day-${rec.at.slice(0, 10)}`;
+  if (!old && dayKind(rec.at.slice(0, 10)) === false) put({id, deleted: true});
   const more = gain(rec, before(rec.ex, rec));
   goGym({ex: null, draft: null});
   toast(more || `${EX[rec.ex].name} saved`, () => put(old ?? {id: rec.id, deleted: true}));
@@ -1214,14 +1216,14 @@ $('wdel').onclick = () => {
 
 /* Settings sheet */
 function openSettings() {
-  $('gcal').value = goals().cal || ''; $('gpro').value = goals().protein || ''; $('grest').value = goals().rest || ''; week = new Set(goals().days ?? []); drawWeek(); $('host').value = store.host;
+  $('gcal').value = goals().cal || ''; $('gpro').value = goals().protein || ''; $('grest').value = goals().rest || ''; $('host').value = store.host;
   drawState(); $('gsheet').showModal(); document.activeElement?.blur();
 }
 $('gear').onclick = $('setgoals').onclick = () => openSettings();
 $('gcancel').onclick = () => $('gsheet').close();
 $('gsave').onclick = () => {
-  const g = goals(), a = num($('gcal').value), b = num($('grest').value), next = {...g, id: 'goals', cal: a || b, rest: a && b !== a ? b : 0, protein: num($('gpro').value, 9999), days: [...week].sort()};
-  if (['cal', 'rest', 'protein'].some(k => next[k] !== (g[k] ?? 0)) || String(next.days) !== String(g.days ?? [])) put(next);
+  const g = goals(), a = num($('gcal').value), b = num($('grest').value), next = {...g, id: 'goals', cal: a || b, rest: a && b !== a ? b : 0, protein: num($('gpro').value, 9999)};
+  if (['cal', 'rest', 'protein'].some(k => next[k] !== (g[k] ?? 0))) put(next);
   $('gsheet').close();
 };
 const HOST = /^[a-z0-9-]+(\.[a-z0-9-]+)+\.ts\.net(:\d+)?$/;
