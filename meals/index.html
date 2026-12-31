@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://*.ts.net:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meals">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Meals</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root {
+  color-scheme: light;
+  --ink: #15181e; --soft: #666d79; --faint: #a4aab4; --line: #e9ebef; --fill: #f3f4f7;
+  --blue: #0a66ff; --blue-hi: #56a8ff; --blue-lo: #0047d6;
+  --ease: cubic-bezier(.32,.72,0,1); --spring: cubic-bezier(.34,1.4,.64,1);
+}
+* { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0; overflow: hidden; background: #fff; color: var(--ink);
+  font: 400 16px/1.4 -apple-system, system-ui, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%;
+}
+button, input { font: inherit; color: inherit; }
+button { border: 0; background: none; padding: 0 12px; min-height: 44px; cursor: pointer; touch-action: manipulation; transition: transform .25s var(--spring), opacity .2s; }
+button:active { transform: scale(.95); }
+button:disabled { opacity: .35; cursor: default; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+[hidden] { display: none !important; }
+h1, h2, p { margin: 0; }
+svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* Glass: a bright fill over a heavy blur, a rim that catches light from the top left, and a soft shadow */
+.glass {
+  position: relative; isolation: isolate;
+  background: linear-gradient(180deg, rgba(255,255,255,.78), rgba(246,248,252,.46));
+  -webkit-backdrop-filter: blur(26px) saturate(190%); backdrop-filter: blur(26px) saturate(190%);
+  box-shadow: inset 0 1px 1px #fff, inset 0 -8px 14px -10px rgba(70,90,130,.2), 0 14px 34px -8px rgba(40,56,92,.2), 0 2px 6px rgba(40,56,92,.07);
+}
+.glass::after {
+  content: ''; position: absolute; inset: 0; padding: 1px; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(150deg, #fff, rgba(150,162,186,.42) 32%, rgba(150,162,186,.12) 60%, rgba(255,255,255,.95));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.glass.blue {
+  color: #fff; background: linear-gradient(180deg, #4b9dff, #0a66ff 58%, #0758e6);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.65), inset 0 -8px 14px -8px rgba(140,200,255,.75), 0 12px 26px -6px rgba(10,102,255,.45);
+}
+.glass.blue::after { background: linear-gradient(150deg, rgba(255,255,255,.85), rgba(255,255,255,.1) 40%, rgba(255,255,255,.45)); }
+
+main { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: calc(env(safe-area-inset-top) + 10px) 0 calc(env(safe-area-inset-bottom) + 120px); }
+main::-webkit-scrollbar { display: none; }
+main > * { width: 100%; max-width: 560px; margin-inline: auto; padding-inline: 20px; }
+#today { background: radial-gradient(90% 420px at 50% 170px, #e9f1ff, transparent 72%), radial-gradient(60% 260px at 100% 460px, #eef0f4, transparent 75%), #fff; }
+#trends { background: radial-gradient(100% 300px at 100% 0, #edf3ff, transparent 72%), #fff; }
+.bar { display: flex; align-items: center; gap: 8px; min-height: 56px; }
+.bar h1 { flex: 1; font-size: 32px; line-height: 1.05; font-weight: 700; letter-spacing: -.025em; }
+.bar small { display: block; margin-top: 4px; font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--soft); }
+.round { width: 44px; height: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
+h2 { font-size: 20px; font-weight: 700; letter-spacing: -.015em; }
+section { margin-top: 34px; }
+.note { color: var(--soft); }
+section .note { margin-top: 4px; font-size: 15px; }
+
+#orb { display: block; width: 100%; max-width: 400px; margin: 2px auto 0; padding: 0; overflow: visible; }
+#orb text { text-anchor: middle; font-weight: 700; }
+#orb .hr { font-size: 13px; font-weight: 500; fill: var(--soft); }
+#orb .big { font-size: 66px; letter-spacing: -.04em; }
+#orb .cap { font-size: 16px; font-weight: 600; }
+#protein { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 12px; margin: 10px 20px 0; width: auto; border-radius: 28px; padding: 14px 20px 18px; }
+@media (min-width: 560px) { #protein { width: 520px; margin-inline: auto; } }
+#protein b { font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -.03em; }
+#protein span { font-weight: 600; color: var(--soft); }
+#protein #pleft { text-align: right; }
+#protein i { grid-column: 1 / -1; height: 10px; margin-top: 8px; border-radius: 5px; background: rgba(120,132,156,.18); overflow: hidden; }
+#protein i u { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, var(--blue-hi), var(--blue)); transition: width .9s var(--ease); }
+#setgoals { color: var(--blue); font-weight: 600; padding: 0; }
+
+.row { display: grid; grid-template-columns: 76px 1fr auto; gap: 2px 12px; align-items: center; width: 100%; min-height: 62px; padding: 9px 0; text-align: left; border-bottom: 1px solid var(--line); }
+.row:last-child { border: 0; }
+.row:active { transform: none; opacity: .5; }
+.row .t { font-size: 15px; color: var(--soft); }
+.row .n { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .v { text-align: right; font-size: 18px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+.row .v small { display: block; font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--soft); }
+#days .row { grid-template-columns: 58px 1fr 92px; }
+.strip { position: relative; height: 22px; }
+.strip::before { content: ''; position: absolute; inset: 10px 0; border-radius: 1px; background: var(--line); }
+.strip i { position: absolute; top: 50%; border-radius: 50%; background: var(--blue); border: 2px solid #fff; transform: translate(-50%, -50%); }
+.axis { display: flex; justify-content: space-between; font-size: 13px; color: var(--soft); }
+#dayaxis { padding: 10px 104px 0 70px; }
+
+.seg { display: flex; padding: 4px; border-radius: 24px; }
+.seg button { flex: 1; min-height: 40px; padding: 0 8px; border-radius: 20px; font-size: 15px; font-weight: 600; color: var(--soft); white-space: nowrap; }
+.seg [aria-pressed=true] { color: var(--ink); background: #fff; box-shadow: 0 2px 8px rgba(40,56,92,.16), inset 0 0 0 .5px rgba(120,132,156,.25); }
+#range { margin: 8px 20px 0; width: auto; }
+@media (min-width: 560px) { #range { width: 520px; margin-inline: auto; } }
+.lead { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 24px; }
+.lead b { display: block; font-size: 52px; line-height: 1; font-weight: 700; letter-spacing: -.04em; }
+.lead b small { font-size: 24px; letter-spacing: -.02em; }
+.lead p { margin-top: 6px; font-size: 15px; color: var(--soft); min-height: 42px; }
+#metric { flex: none; background: var(--fill); }
+.chart { position: relative; display: flex; align-items: flex-end; gap: 6px; height: 190px; margin-top: 12px; }
+.chart.many { gap: 2px; }
+.chart button { flex: 1; height: 100%; min-height: 0; padding: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+.chart button:active { transform: none; }
+.chart i { display: block; min-height: 3px; border-radius: 7px; background: linear-gradient(180deg, var(--blue-hi), var(--blue)); transition: height .6s var(--ease); }
+.chart.many i { border-radius: 3px; }
+.chart i.none { background: var(--line); }
+.chart.picked button:not([aria-pressed=true]) i:not(.none) { background: #ccd2dc; }
+.chart .goal { position: absolute; inset-inline: 0; border-top: 1.5px dashed var(--soft); pointer-events: none; }
+.chart .goal span { position: absolute; right: 0; bottom: 3px; padding: 0 5px; border-radius: 6px; font-size: 13px; font-weight: 600; color: var(--soft); background: rgba(255,255,255,.88); }
+.labels { display: flex; gap: 6px; margin-top: 6px; font-size: 13px; color: var(--soft); }
+.labels.many { gap: 2px; }
+.labels span { flex: 1; display: flex; justify-content: center; white-space: nowrap; overflow: visible; }
+dl { margin: 10px 0 0; }
+dl div { display: flex; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+dl div:last-child { border: 0; }
+dt { color: var(--soft); }
+dd { margin: 0; font-weight: 600; text-align: right; }
+.chart.low { height: 104px; }
+.chart.low > span { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
+#more { display: block; margin: 6px auto 0; font-weight: 600; color: var(--blue); }
+
+nav { position: fixed; inset: auto 0 0; display: flex; justify-content: center; gap: 10px; padding: 0 16px max(env(safe-area-inset-bottom), 16px); pointer-events: none; }
+nav > * { pointer-events: auto; border-radius: 32px; height: 62px; }
+nav .seg { width: 184px; border-radius: 32px; padding: 5px; }
+nav .seg button { min-height: 0; border-radius: 27px; }
+nav .seg [aria-pressed=true] { color: var(--blue); background: rgba(255,255,255,.9); }
+#add { display: flex; align-items: center; gap: 6px; padding: 0 20px 0 15px; font-size: 17px; font-weight: 600; white-space: nowrap; }
+
+dialog { width: 100%; max-width: 560px; height: calc(100% - env(safe-area-inset-top) - 16px); max-height: none; margin: calc(env(safe-area-inset-top) + 16px) auto 0; padding: 0; border: 0; border-radius: 34px 34px 0 0; color: var(--ink); background: radial-gradient(100% 260px at 50% 0, #edf3ff, transparent 75%), #fff; overflow-y: auto; overscroll-behavior: contain; }
+dialog::backdrop { background: rgba(28,34,46,.38); }
+dialog[open] { animation: up .42s var(--ease); }
+@keyframes up { from { transform: translateY(100%); } }
+.head { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 20px 12px 8px; touch-action: none; }
+.head::before { content: ''; position: absolute; top: 8px; left: 50%; width: 38px; height: 5px; margin-left: -19px; border-radius: 3px; background: #cdd2db; }
+.head h2 { font-size: 17px; }
+.head button:first-child { justify-self: start; color: var(--soft); }
+.head button:last-child { justify-self: end; font-weight: 600; color: var(--blue); }
+.body { display: grid; gap: 14px; padding: 6px 20px calc(env(safe-area-inset-bottom) + 32px); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.two label { border-radius: 26px; padding: 14px 18px; font-size: 15px; font-weight: 500; color: var(--soft); cursor: text; }
+.two input { display: block; width: 100%; padding: 0; border: 0; outline: 0; background: none; font-size: 46px; line-height: 1.15; font-weight: 700; letter-spacing: -.04em; color: var(--ink); caret-color: var(--blue); }
+.two input::placeholder { color: #c9ced7; }
+.two label:focus-within { outline: 2px solid var(--blue); }
+.cam { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cam label { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 58px; border-radius: 29px; font-weight: 600; cursor: pointer; }
+.cam label:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
+.cam input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+.shot { display: grid; grid-template-columns: 104px 1fr; gap: 16px; align-items: center; }
+.shot img { display: block; width: 104px; height: 104px; object-fit: cover; border-radius: 26px; box-shadow: 0 8px 22px -6px rgba(40,56,92,.35); }
+.shot b { display: block; font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+.shot p { font-size: 15px; color: var(--soft); overflow-wrap: anywhere; }
+.shot button { padding: 0; font-weight: 600; color: var(--blue); }
+.shot.busy img { animation: pulse 1.3s ease-in-out infinite alternate; }
+@keyframes pulse { to { opacity: .55; } }
+.line { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 54px; padding: 4px 8px 4px 18px; border-radius: 20px; background: var(--fill); color: var(--soft); }
+.line input { flex: 1; min-height: 44px; padding: 0 8px 0 0; border: 0; outline: 0; background: none; font-size: 16px; color: var(--ink); }
+.line:focus-within { box-shadow: inset 0 0 0 2px var(--blue); }
+.line input[type=datetime-local] { flex: 0 1 auto; text-align: right; }
+.line button { font-weight: 600; color: var(--blue); }
+#again { display: flex; gap: 8px; margin-inline: -20px; padding: 2px 20px 6px; overflow-x: auto; scrollbar-width: none; }
+#again button { flex: none; max-width: 190px; padding: 9px 16px; border-radius: 20px; background: var(--fill); text-align: left; font-weight: 600; line-height: 1.25; }
+#again span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#again small { font-size: 14px; font-weight: 500; color: var(--soft); }
+.err { color: var(--ink); font-weight: 600; padding: 12px 16px; border-radius: 18px; background: #e3e7ee; }
+#del { justify-self: center; color: var(--soft); font-weight: 600; }
+.wide { width: 100%; min-height: 54px; border-radius: 27px; font-weight: 600; }
+.body h2 { margin-top: 14px; }
+#toast { position: fixed; inset: auto 16px calc(max(env(safe-area-inset-bottom), 16px) + 74px); max-width: 360px; margin: auto; display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 4px 8px 4px 20px; border-radius: 26px; font-weight: 600; }
+#toast button { color: var(--blue); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<main id="today">
+  <div class="bar">
+    <h1><span id="dname">Today</span><small id="ddate"></small></h1>
+    <button class="round glass" id="prev" aria-label="Previous day"><svg class="i" viewBox="0 0 24 24"><path d="M14.500 6l-6 6 6 6"/></svg></button>
+    <button class="round glass" id="next" aria-label="Next day"><svg class="i" viewBox="0 0 24 24"><path d="M9.500 6l6 6-6 6"/></svg></button>
+    <button class="round glass" id="gear" aria-label="Goals and settings"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg></button>
+  </div>
+
+  <svg id="orb" viewBox="0 0 360 366" role="img">
+    <defs>
+      <radialGradient id="gGlass" cx=".38" cy=".28" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".62" stop-color="#f6f8fb"/><stop offset="1" stop-color="#d9dfe9"/></radialGradient>
+      <linearGradient id="gLiquid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fa4ff"/><stop offset=".5" stop-color="#0a66ff"/><stop offset="1" stop-color="#0047d6"/></linearGradient>
+      <radialGradient id="gDepth" cx=".5" cy=".42" r=".6"><stop offset=".72" stop-color="#00205f" stop-opacity="0"/><stop offset="1" stop-color="#00205f" stop-opacity=".26"/></radialGradient>
+      <radialGradient id="gGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#9fd2ff" stop-opacity=".75"/><stop offset="1" stop-color="#9fd2ff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="gShine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="gRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#b9c3d4" stop-opacity=".7"/><stop offset="1" stop-color="#fff"/></linearGradient>
+      <radialGradient id="gShadow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1b3a7a" stop-opacity=".3"/><stop offset="1" stop-color="#1b3a7a" stop-opacity="0"/></radialGradient>
+      <clipPath id="cOrb"><circle cx="180" cy="180" r="120"/></clipPath>
+      <clipPath id="cIn"><path id="pIn"/></clipPath>
+      <clipPath id="cOut"><path id="pOut"/></clipPath>
+    </defs>
+    <g id="ticks" stroke="#c3c9d4" stroke-width="1.500" stroke-linecap="round"></g>
+    <text class="hr" x="180" y="17">noon</text><text class="hr" x="180" y="352">midnight</text>
+    <text class="hr" transform="translate(344 180) rotate(90)">6 PM</text><text class="hr" transform="translate(16 180) rotate(-90)">6 AM</text>
+    <ellipse cx="180" cy="300" rx="104" ry="22" fill="url(#gShadow)"/>
+    <circle cx="180" cy="180" r="120" fill="url(#gGlass)"/>
+    <g clip-path="url(#cOrb)">
+      <path id="pBack" fill="#8fc4ff" opacity=".6"/>
+      <path id="pFront" fill="url(#gLiquid)"/>
+      <g clip-path="url(#cIn)"><ellipse cx="180" cy="288" rx="92" ry="46" fill="url(#gGlow)"/></g>
+      <circle cx="180" cy="180" r="120" fill="url(#gDepth)"/>
+    </g>
+    <g id="nums"><g clip-path="url(#cOut)" fill="#15181e"><text class="big" x="180" y="194"></text><text class="cap" x="180" y="222"></text></g><g clip-path="url(#cIn)" fill="#fff"><text class="big" x="180" y="194"></text><text class="cap" x="180" y="222"></text></g></g>
+    <path d="M92 132a100 100 0 0 1 176 0q-40-30-88-30t-88 30z" fill="url(#gShine)" opacity=".62"/>
+    <circle cx="180" cy="180" r="119" fill="none" stroke="url(#gRim)" stroke-width="2.500"/>
+    <g id="dots"></g>
+  </svg>
+
+  <div class="glass" id="protein"><b id="pnum"></b><span id="pleft"></span><button id="setgoals" hidden>Set goals</button><i id="pbar"><u></u></i></div>
+
+  <section>
+    <h2>When you ate</h2>
+    <p class="note" id="empty">Nothing logged yet.</p>
+    <div id="list"></div>
+  </section>
+</main>
+
+<main id="trends" hidden>
+  <div class="bar"><h1>Trends</h1></div>
+  <div class="seg glass" id="range"><button data-n="7">Week</button><button data-n="30">Month</button><button data-n="90">3 months</button><button data-n="365">Year</button></div>
+  <div>
+    <div class="lead"><div><b id="lnum"></b><p id="ltext" aria-live="polite"></p></div><div class="seg" id="metric"><button data-m="cal">Calories</button><button data-m="protein">Protein</button></div></div>
+    <div class="chart" id="chart"></div><div class="labels" id="labels"></div>
+  </div>
+  <section id="stats"><h2>The numbers</h2><dl id="facts"></dl></section>
+  <section id="hours"><h2>Time of day</h2><p class="note" id="htext"></p><div class="chart many low" id="hchart"></div><div class="axis"><span>12 AM</span><span>6 AM</span><span>noon</span><span>6 PM</span><span>12 AM</span></div></section>
+  <section id="weekdays"><h2>Day of the week</h2><p class="note" id="wtext"></p><div class="chart low" id="wchart"></div><div class="labels" id="wlabels"></div></section>
+  <section><h2>Day by day</h2><p class="note" id="noday">Days show up here once you log a meal.</p><div class="axis" id="dayaxis"><span>12a</span><span>noon</span><span>12a</span></div><div id="days"></div><button id="more">Show more</button></section>
+</main>
+
+<nav>
+  <div class="seg glass" id="tabs"><button data-v="today">Today</button><button data-v="trends">Trends</button></div>
+  <button class="glass blue" id="add"><svg class="i" viewBox="0 0 24 24"><path d="M12 5.500v13M5.500 12h13"/></svg>Add meal</button>
+</nav>
+
+<div class="glass" id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div>
+
+<dialog id="sheet" aria-labelledby="stitle">
+  <div class="head"><button id="cancel">Cancel</button><h2 id="stitle">Add meal</h2><button id="save">Save</button></div>
+  <div class="body">
+    <div class="cam" id="cam">
+      <label class="glass blue"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3.500l1.700-2.500h5.600L16.500 8H20v11H4z"/><circle cx="12" cy="13.200" r="3.300"/></svg>Take photo<input type="file" id="shoot" accept="image/*" capture="environment"></label>
+      <label class="glass"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M4.500 16l4.500-4.500 4 4 2-2 4.500 4"/></svg>Choose photo<input type="file" id="pick" accept="image/*"></label>
+    </div>
+    <div class="shot" id="shot" hidden><img id="thumb" alt="Your meal"><div><b id="sname" role="status"></b><p id="sbasis"></p><button id="stop" hidden>Stop</button></div></div>
+    <p class="err" id="serr" role="alert" hidden></p>
+    <div class="two">
+      <label class="glass">Calories<input id="cal" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="0"></label>
+      <label class="glass">Protein, grams<input id="pro" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="0"></label>
+    </div>
+    <div class="line" id="fixrow" hidden><input id="fix" autocomplete="off" maxlength="300" aria-label="What should Claude know about this meal?" placeholder="Cooked in butter, ate half…"><button id="redo">Redo</button></div>
+    <div id="again" role="group" aria-label="Log a past meal again"></div>
+    <div class="line"><input id="name" autocomplete="off" maxlength="60" aria-label="Name, optional" placeholder="Name (optional)"></div>
+    <label class="line">Eaten at<input id="when" type="datetime-local"></label>
+    <button id="del" hidden>Delete meal</button>
+  </div>
+</dialog>
+
+<dialog id="gsheet" aria-labelledby="gtitle">
+  <div class="head"><button id="gcancel">Cancel</button><h2 id="gtitle">Goals and settings</h2><button id="gsave">Save</button></div>
+  <div class="body">
+    <div class="two">
+      <label class="glass">Daily calories<input id="gcal" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="0"></label>
+      <label class="glass">Daily protein, g<input id="gpro" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="0"></label>
+    </div>
+    <p class="note">Leave one blank to skip that goal.</p>
+    <h2>Home server</h2>
+    <p class="note" id="sstate" role="status"></p>
+    <div class="line"><input id="host" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Server address" placeholder="Server address"><button id="connect">Connect</button></div>
+    <h2>Your data</h2>
+    <button class="wide glass" id="export">Export as a spreadsheet (CSV)</button>
+  </div>
+</dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const num = (v, top = 99999) => { const n = Math.round(Number(v)); return n > 0 ? Math.min(n, top) : 0; };
+const fmt = n => Math.round(n).toLocaleString();
+const two = n => String(n).padStart(2, '0');
+// Local wall-clock strings, so a meal stays on its day after travel
+const dayOf = d => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+const stamp = d => `${dayOf(d)}T${two(d.getHours())}:${two(d.getMinutes())}`;
+const toDate = day => { const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d); };
+const shift = (day, n) => { const d = toDate(day); d.setDate(d.getDate() + n); return dayOf(d); };
+const today = () => dayOf(new Date());
+const say = (day, o) => toDate(day).toLocaleDateString([], o);
+const mins = w => Number(w.slice(11, 13)) * 60 + Number(w.slice(14, 16));
+const clock = m => new Date(2000, 0, 1, 0, m).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+const hour = h => new Date(2000, 0, 1, h).toLocaleTimeString([], {hour: 'numeric'});
+const sum = (list, k) => list.reduce((a, m) => a + m[k], 0);
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+const press = (box, key, val) => { for (const b of $(box).children) b.setAttribute('aria-pressed', b.dataset[key] === String(val)); };
+
+/* Store: everything lives on the phone first, then syncs to the home server when it can be reached.
+   recs holds meals and the 'goals' record by id; dirty lists the ids the server hasn't confirmed. */
+const KEY = 'meals.v1';
+const blank = () => ({recs: {}, dirty: [], cursor: 0, epoch: null, host: '', synced: 0});
+const read = () => { try { return {...blank(), ...JSON.parse(localStorage.getItem(KEY))}; } catch { return blank(); } };
+let store = read();
+const keep = () => localStorage.setItem(KEY, JSON.stringify(store));
+const meals = () => Object.values(store.recs).filter(r => r.when && !r.deleted);
+const goals = () => store.recs.goals ?? {cal: 0, protein: 0};
+function put(rec) {
+  const old = store.recs[rec.id], dirty = store.dirty;
+  store.recs[rec.id] = {...rec, updated: Math.max(Date.now(), (old?.updated ?? 0) + 1)};
+  store.dirty = [...new Set([...dirty, rec.id])];
+  try { keep(); } catch (e) {
+    if (old) store.recs[rec.id] = old; else delete store.recs[rec.id];
+    store.dirty = dirty;
+    throw e;
+  }
+  draw(); sync();
+}
+
+let syncing = null, trouble = '';
+async function call(path, body, signal) {
+  if (!store.host) throw {code: 'no_server'};
+  let res;
+  try { res = await fetch(`https://${store.host}/api/${path}`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body), signal}); }
+  catch (e) { throw {code: signal?.reason?.name === 'AbortError' ? 'cancelled' : 'unreachable'}; }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw {code: data.error ?? 'server_error'};
+  return data;
+}
+async function syncOnce() {
+  const sent = store.dirty.map(id => store.recs[id]).filter(Boolean).slice(0, 500);
+  const got = await call('sync', {epoch: store.epoch, since: store.cursor, changes: sent}, AbortSignal.timeout(10000));
+  const done = new Set(sent.filter(r => store.recs[r.id].updated === r.updated).map(r => r.id));
+  store.dirty = store.dirty.filter(id => !done.has(id));
+  for (const r of got.changes) if (!(store.recs[r.id]?.updated > r.updated)) store.recs[r.id] = r;
+  // The server's database was replaced: send it everything this phone has
+  const fresh = store.epoch && store.epoch !== got.epoch;
+  if (fresh) store.dirty = Object.keys(store.recs);
+  store.epoch = got.epoch; store.cursor = got.cursor; store.synced = Date.now();
+  keep();
+  if (fresh || (store.dirty.length && sent.length)) await syncOnce();
+}
+function sync() {
+  if (!store.host) return Promise.resolve();
+  return syncing ??= syncOnce().then(() => { trouble = ''; }, e => { trouble = e?.code ?? 'server_error'; }).finally(() => { syncing = null; draw(); });
+}
+
+/* View state */
+let view = 'today', day = null;   // null follows the current day past midnight
+let range = 7, metric = 'cal', picked = null, shown = 14;
+let draft = null, photo = null, ctl = null, undone = null, toastTimer;
+const byDay = () => { const o = {}; for (const m of meals()) (o[m.when.slice(0, 10)] ??= []).push(m); return o; };
+// Today is still in progress, so averages only use it when it is all there is
+const whole = (days, map) => { const l = days.filter(d => map[d]), f = l.filter(d => d !== today()); return f.length ? f : l; };
+
+/* The orb: liquid rises to the share of the day's calories, and the ring around it is a 24-hour clock */
+const at = (m, r) => { const a = (m / 1440 * 360 + 90) * Math.PI / 180; return [180 + r * Math.cos(a), 180 + r * Math.sin(a)].map(n => n.toFixed(1)); };
+$('ticks').innerHTML = Array.from({length: 48}, (_, i) => { const [a, b] = at(i * 30, i % 2 ? 140 : 138), [c, d] = at(i * 30, 144); return `<path d="M${a} ${b}L${c} ${d}"/>`; }).join('');
+let level = 0, target = 0, frame = 0;
+function wave(y, amp, phase, end) {
+  let p = `M56 ${end}`;
+  for (let x = 56; x <= 304; x += 8) p += `L${x} ${(y + amp * Math.sin(x / 40 + phase)).toFixed(1)}`;
+  return `${p}L304 ${end}z`;
+}
+function pour(l, amp, phase) {
+  const y = 302 - l * 238, empty = l < .004;
+  $('pFront').setAttribute('d', empty ? '' : wave(y, amp, phase, 310));
+  $('pIn').setAttribute('d', empty ? '' : wave(y, amp, phase, 310));
+  $('pOut').setAttribute('d', empty ? 'M0 0H360V360H0z' : wave(y, amp, phase, 50));
+  $('pBack').setAttribute('d', empty ? '' : wave(y - 3, amp * 1.3, phase + 2.200, 310));
+}
+function fill(to) {
+  if (to === target && level === to) return;
+  if (to === target && frame) return;
+  target = to; cancelAnimationFrame(frame); frame = 0;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { level = to; pour(to, 4, .6); return; }
+  const from = level, start = performance.now(), T = 1900;
+  const step = now => {
+    const t = Math.min(1, Math.max(0, (now - start) / T)), settle = 1 - Math.exp(-6 * t) * Math.cos(9 * t);
+    level = t === 1 ? to : Math.max(0, Math.min(1, from + (to - from) * settle));
+    pour(level, 4 + 9 * (1 - t) ** 2, .6 - 9 * (1 - t) ** 2);
+    frame = t < 1 ? requestAnimationFrame(step) : 0;
+  };
+  frame = requestAnimationFrame(step);
+}
+
+function drawToday() {
+  const cur = day ?? today(), map = byDay(), list = (map[cur] ?? []).sort((a, b) => a.when < b.when ? -1 : 1), g = goals();
+  const long = say(cur, {month: 'long', day: 'numeric'}), weekday = say(cur, {weekday: 'long'});
+  $('dname').textContent = cur === today() ? 'Today' : cur === shift(today(), -1) ? 'Yesterday' : weekday;
+  const waiting = store.host && trouble && store.dirty.length;
+  $('ddate').textContent = waiting ? `${store.dirty.length} waiting to sync` : cur === today() ? `${weekday}, ${long}` : long;
+  $('next').disabled = cur >= today();
+
+  const cal = sum(list, 'cal'), pro = sum(list, 'protein');
+  const past = whole(Array.from({length: 30}, (_, i) => shift(today(), -i - 1)), map);
+  const usual = past.length >= 3 ? mean(past.map(d => sum(map[d], 'cal'))) : 2000;
+  const cap = !g.cal ? 'calories' : cal > g.cal ? `${fmt(cal - g.cal)} calories over` : `${fmt(g.cal - cal)} calories left`;
+  for (const t of $('nums').querySelectorAll('.big')) { t.textContent = fmt(cal); t.style.fontSize = cal > 9999 ? '54px' : ''; }
+  for (const t of $('nums').querySelectorAll('.cap')) t.textContent = cap;
+  fill(Math.min(1, cal / (g.cal || usual)));
+  let hand = '';
+  if (cur === today()) { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(), [a, b] = at(m, 130), [c, d] = at(m, 147); hand = `<path d="M${a} ${b}L${c} ${d}" stroke="#15181e" stroke-width="3" stroke-linecap="round"/>`; }
+  $('dots').innerHTML = hand + [...list].sort((a, b) => b.cal - a.cal).map(m => { const [x, y] = at(mins(m.when), 141), r = Math.min(13, 5 + Math.sqrt(m.cal) / 4.2); return `<circle cx="${x}" cy="${y}" r="${r.toFixed(1)}" fill="url(#gLiquid)" stroke="#fff" stroke-width="2.5"/>`; }).join('');
+  $('orb').setAttribute('aria-label', `${fmt(cal)} calories from ${list.length} meals. ${cap}`);
+
+  $('pnum').textContent = `${fmt(pro)} g protein`;
+  $('pleft').textContent = !g.protein ? '' : pro >= g.protein ? 'Goal reached' : `${fmt(g.protein - pro)} g to go`;
+  $('pleft').hidden = $('pbar').hidden = !g.protein;
+  $('setgoals').hidden = !!g.protein;
+  $('pbar').firstElementChild.style.width = `${g.protein ? Math.min(100, pro / g.protein * 100) : 0}%`;
+  $('empty').hidden = list.length > 0;
+  $('list').innerHTML = list.map(m => `<button class="row" data-id="${esc(m.id)}"><span class="t">${esc(clock(mins(m.when)))}</span><span class="n">${esc(m.name || 'Meal')}</span><span class="v">${fmt(m.cal)}<small>${fmt(m.protein)} g protein</small></span></button>`).join('');
+}
+
+function groups(span) {
+  if (range <= 30) return span.map((d, i) => ({days: [d], name: say(d, {weekday: 'short', month: 'short', day: 'numeric'}), label: range === 7 ? say(d, {weekday: 'short'}) : (range - 1 - i) % 7 === 0 ? toDate(d).getDate() : ''}));
+  if (range === 90) return Array.from({length: 13}, (_, i) => { const days = span.slice(i * 7, i * 7 + 7); return {days, name: `Week of ${say(days[0], {month: 'short', day: 'numeric'})}`, label: i % 3 ? '' : say(days[0], {month: 'short', day: 'numeric'})}; });
+  const o = {}; for (const d of span) (o[d.slice(0, 7)] ??= []).push(d);
+  return Object.values(o).map(days => ({days, name: say(days[0], {month: 'long', year: 'numeric'}), label: say(days[0], {month: 'narrow'})}));
+}
+
+function drawTrends() {
+  const map = byDay(), t = today(), g = goals(), k = metric, unit = k === 'cal' ? '' : ' g', word = k === 'cal' ? 'calories' : 'protein';
+  // Whole weeks and whole months, so every bar covers a fair stretch
+  const y = new Date(), first = dayOf(new Date(y.getFullYear(), y.getMonth() - 11, 1));
+  const len = range === 90 ? 91 : range === 365 ? Math.round((toDate(t) - toDate(first)) / 864e5) + 1 : range;
+  const span = Array.from({length: len}, (_, i) => shift(t, i - len + 1)), before = span.map(d => shift(d, -len));
+  const base = whole(span, map), old = before.filter(d => map[d]), total = d => sum(map[d], k), avg = mean(base.map(total));
+  press('range', 'n', range); press('metric', 'm', metric);
+
+  const bars = groups(span).map(b => { const l = b.days.length > 1 ? whole(b.days, map) : b.days.filter(d => map[d]); return {...b, n: l.length, val: mean(l.map(total))}; });
+  if (picked >= bars.length) picked = null;
+  const p = picked === null ? null : bars[picked], show = p ? p.val : avg;
+  $('lnum').innerHTML = (p ? p.n : base.length) ? `${fmt(show)}${unit ? '<small> g</small>' : ''}` : '–';
+  const diff = avg - mean(old.map(total)), than = {7: 'the week before', 30: 'the month before', 90: 'the 3 months before', 365: 'the year before'}[range];
+  $('ltext').textContent = p ? `${p.name}${!p.n ? ', nothing logged' : p.days.length > 1 ? ', daily average' : ''}`
+    : !base.length ? 'Nothing logged in this stretch yet.'
+    : `${word} a day` + (old.length >= 3 && base.length >= 3 ? Math.abs(diff) < avg * .02 ? `, about the same as ${than}` : `, ${fmt(Math.abs(diff))}${unit} ${diff > 0 ? 'more' : 'less'} than ${than}` : '');
+  const goal = g[k], top = Math.max(1, goal * 1.12, ...bars.map(b => b.val));
+  $('chart').className = `chart${bars.length > 13 ? ' many' : ''}${p ? ' picked' : ''}`; $('labels').className = `labels${bars.length > 13 ? ' many' : ''}`;
+  $('chart').innerHTML = bars.map((b, i) => `<button data-i="${i}" aria-pressed="${i === picked}" aria-label="${esc(b.name)}: ${b.n ? fmt(b.val) + unit : 'nothing logged'}"><i class="${b.n ? '' : 'none'}" style="height:${b.val / top * 100}%"></i></button>`).join('') + (goal ? `<div class="goal" style="bottom:${goal / top * 100}%"><span>Goal ${fmt(goal)}${unit}</span></div>` : '');
+  $('labels').innerHTML = bars.map(b => `<span>${esc(b.label)}</span>`).join('');
+
+  const all = base.flatMap(d => map[d]), facts = [];
+  $('stats').hidden = $('hours').hidden = !base.length;
+  if (base.length) {
+    let streak = 0; for (let d = map[t] ? t : shift(t, -1); map[d]; d = shift(d, -1)) streak++;
+    if (g.protein) facts.push(['Reached protein goal', `${base.filter(d => sum(map[d], 'protein') >= g.protein).length} of ${base.length} days`]);
+    if (g.cal) facts.push(['Within 10% of calorie goal', `${base.filter(d => Math.abs(sum(map[d], 'cal') - g.cal) <= g.cal * .1).length} of ${base.length} days`]);
+    const a = mean(base.map(d => Math.min(...map[d].map(m => mins(m.when))))), b = mean(base.map(d => Math.max(...map[d].map(m => mins(m.when)))));
+    facts.push(['Usual first meal', clock(Math.round(a))], ['Usual last meal', clock(Math.round(b))], ['Eating window', `${Math.floor((b - a) / 60)} h ${Math.round((b - a) % 60)} min`]);
+    facts.push(['Meals a day', (all.length / base.length).toFixed(1)], ['Average meal', `${fmt(mean(all.map(m => m.cal)))} cal, ${fmt(mean(all.map(m => m.protein)))} g`]);
+    facts.push(['Days logged', `${span.filter(d => map[d]).length} of ${len}`], ['Logging streak', `${streak} ${streak === 1 ? 'day' : 'days'}`]);
+    $('facts').innerHTML = facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
+
+    const hrs = Array(24).fill(0); for (const m of all) hrs[Math.floor(mins(m.when) / 60)] += m[k] / base.length;
+    const high = Math.max(1, ...hrs), whole24 = hrs.reduce((a, b) => a + b, 0);
+    let best = 0, bestAt = 0; for (let h = 0; h <= 21; h++) { const s = hrs[h] + hrs[h + 1] + hrs[h + 2]; if (s > best) { best = s; bestAt = h; } }
+    $('htext').textContent = best ? `${Math.round(best / whole24 * 100)}% of your ${word} ${k === 'cal' ? 'land' : 'lands'} between ${hour(bestAt)} and ${hour(bestAt + 3)}.` : '';
+    $('hchart').innerHTML = hrs.map(v => `<span><i class="${v ? '' : 'none'}" style="height:${v / high * 100}%"></i></span>`).join('');
+  }
+  $('weekdays').hidden = base.length < 14;
+  if (base.length >= 14) {
+    const w = Array.from({length: 7}, (_, i) => mean(base.filter(d => toDate(d).getDay() === i).map(total))), high = Math.max(1, ...w), names = i => new Date(2023, 0, 1 + i);
+    $('wtext').textContent = `Highest on ${names(w.indexOf(high)).toLocaleDateString([], {weekday: 'long'})}s, at ${fmt(high)}${unit}.`;
+    $('wchart').innerHTML = w.map(v => `<span><i class="${v ? '' : 'none'}" style="height:${v / high * 100}%"></i></span>`).join('');
+    $('wlabels').innerHTML = w.map((_, i) => `<span>${esc(names(i).toLocaleDateString([], {weekday: 'short'}))}</span>`).join('');
+  }
+
+  const days = Object.keys(map).sort().reverse();
+  $('noday').hidden = days.length > 0; $('dayaxis').hidden = !days.length; $('more').hidden = days.length <= shown;
+  $('days').innerHTML = days.slice(0, shown).map(d => `<button class="row" data-day="${esc(d)}"><span class="t">${esc(say(d, {weekday: 'short'}))}<br>${esc(say(d, {month: 'short', day: 'numeric'}))}</span><span class="strip">${map[d].map(m => { const s = Math.min(20, 9 + Math.sqrt(m.cal) / 3.5); return `<i style="left:${mins(m.when) / 14.4}%;width:${s}px;height:${s}px"></i>`; }).join('')}</span><span class="v">${fmt(sum(map[d], 'cal'))}<small>${fmt(sum(map[d], 'protein'))} g protein</small></span></button>`).join('');
+}
+
+const why = {
+  unreachable: 'Can’t reach your home server. Check that Tailscale is on and the server is awake.',
+  not_owner: 'The server didn’t recognise this device. Sign in to Tailscale with your own account.',
+  no_server: 'Connect your home server in settings to use photos.',
+  claude_limit: 'You’ve hit your Claude limit for now.',
+  claude_signed_out: 'Claude is signed out on your home server. Run claude there and sign in.',
+  timeout: 'Claude took too long.', busy: 'Another photo is still being read.', bad_image: 'That photo couldn’t be read.'
+};
+function drawState() {
+  $('sstate').textContent = !store.host ? 'Not connected. Meals are saved on this phone only, and photos are off.'
+    : trouble ? `${why[trouble] ?? 'The server had a problem.'} ${store.dirty.length ? 'New meals are safe on this phone and will sync later.' : ''}`
+    : store.synced ? `Synced ${new Date(store.synced).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'})}.` : 'Connecting…';
+}
+function draw() {
+  $('today').hidden = view !== 'today'; $('trends').hidden = view !== 'trends'; press('tabs', 'v', view);
+  view === 'today' ? drawToday() : drawTrends();
+  drawState();
+}
+const openDay = d => { day = d === today() ? null : d; view = 'today'; draw(); $('today').scrollTop = 0; };
+function toast(text, rec) {
+  clearTimeout(toastTimer); undone = rec ?? null;
+  $('toast').firstElementChild.textContent = text; $('undo').hidden = !rec; $('toast').hidden = false;
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 6000);
+}
+const fail = text => { $('serr').textContent = text ?? ''; $('serr').hidden = !text; };
+
+/* Meal sheet */
+const ready = () => { $('save').disabled = !!ctl || !(num($('cal').value) || num($('pro').value)); };
+function busy(on) {
+  $('cal').disabled = $('pro').disabled = on; $('stop').hidden = !on; $('cam').hidden = on;
+  $('shot').classList.toggle('busy', on); ready();
+}
+function drawAgain() {
+  const seen = {}, from = shift(today(), -90);
+  for (const m of meals()) if (m.when >= from) { const o = seen[[m.name, m.cal, m.protein]] ??= {...m, n: 0}; o.n++; if (m.when > o.when) o.when = m.when; }
+  const top = Object.values(seen).sort((a, b) => b.n - a.n || (a.when < b.when ? 1 : -1)).slice(0, 10);
+  $('again').hidden = draft.edit || !top.length;
+  $('again').innerHTML = top.map(m => `<button data-id="${esc(m.id)}"><span>${esc(m.name || 'Meal')}</span><small>${fmt(m.cal)} cal, ${fmt(m.protein)} g</small></button>`).join('');
+}
+function openSheet(m) {
+  const cur = day ?? today();
+  // timed: the person chose the time; otherwise it is stamped when they save
+  draft = m ? {id: m.id, source: m.source, edit: true, timed: true} : {id: crypto.randomUUID(), source: 'typed', edit: false, timed: cur !== today()};
+  photo = null;
+  $('stitle').textContent = m ? 'Edit meal' : 'Add meal';
+  $('cal').value = m?.cal || ''; $('pro').value = m?.protein || ''; $('name').value = m?.name ?? ''; $('fix').value = '';
+  $('when').value = m?.when ?? `${cur}T${stamp(new Date()).slice(11)}`;
+  $('shot').hidden = $('fixrow').hidden = true; $('del').hidden = !m;
+  fail(); busy(false); drawAgain();
+  $('sheet').showModal(); $('sheet').scrollTop = 0; document.activeElement?.blur();
+}
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image(); img.src = url; await img.decode();
+    const k = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+    const data = c.toDataURL('image/jpeg', .86);
+    if (!data.startsWith('data:image/jpeg')) throw 0;
+    return data;
+  } finally { URL.revokeObjectURL(url); }
+}
+async function estimate() {
+  const mine = ctl = new AbortController();
+  fail(); $('shot').hidden = false; $('fixrow').hidden = true;
+  $('sname').textContent = 'Looking at your meal…'; $('sbasis').textContent = '';
+  busy(true);
+  try {
+    const r = await call('estimate', {image: photo.split(',')[1], hint: $('fix').value.trim()}, mine.signal);
+    if (ctl !== mine) return;
+    if (!r.food || !(r.cal || r.protein)) { $('sname').textContent = 'No food found'; $('sbasis').textContent = 'Try another photo, or type the numbers in.'; }
+    else {
+      draft.source = 'photo'; $('cal').value = r.cal || ''; $('pro').value = r.protein || ''; $('name').value = r.name;
+      $('sname').textContent = r.name || 'Your meal'; $('sbasis').textContent = r.basis;
+    }
+  } catch (e) {
+    if (ctl !== mine) return;
+    $('sname').textContent = 'No estimate';
+    fail(`${why[e?.code] ?? 'Claude couldn’t estimate that one.'} You can still type the numbers in.`);
+  }
+  $('fixrow').hidden = false; ctl = null; busy(false);
+}
+async function gotPhoto(e) {
+  const file = e.target.files[0], d = draft; e.target.value = '';
+  if (!file) return;
+  let data;
+  try { data = await shrink(file); } catch { fail(why.bad_image + ' Try another one.'); return; }
+  if (draft !== d || !d) return;
+  photo = $('thumb').src = data; $('fix').value = '';
+  estimate();
+}
+const stopAsk = () => { const c = ctl; ctl = null; c?.abort(); };
+$('shoot').onchange = $('pick').onchange = gotPhoto;
+$('redo').onclick = estimate;
+$('stop').onclick = () => { stopAsk(); $('sname').textContent = 'Stopped'; $('fixrow').hidden = false; busy(false); };
+for (const id of ['cal', 'pro', 'gcal', 'gpro']) $(id).oninput = e => { e.target.value = e.target.value.replace(/\..*$/, '').replace(/\D/g, ''); ready(); };
+$('when').oninput = () => { draft.timed = true; };
+$('again').onclick = e => {
+  const m = store.recs[e.target.closest('button')?.dataset.id]; if (!m || ctl) return;
+  $('cal').value = m.cal || ''; $('pro').value = m.protein || ''; $('name').value = m.name; ready();
+};
+$('cancel').onclick = () => $('sheet').close();
+$('sheet').onclose = () => { stopAsk(); draft = photo = null; $('thumb').removeAttribute('src'); };
+$('save').onclick = () => {
+  const when = draft.timed && $('when').value ? $('when').value.slice(0, 16) : stamp(new Date());
+  try { put({id: draft.id, when, cal: num($('cal').value), protein: num($('pro').value, 9999), name: $('name').value.trim(), source: draft.source}); }
+  catch { fail('This phone’s storage is full, so that didn’t save.'); return; }
+  $('sheet').close(); openDay(when.slice(0, 10));
+};
+$('del').onclick = () => { const old = store.recs[draft.id]; put({id: old.id, deleted: true}); $('sheet').close(); toast('Meal deleted', old); };
+$('undo').onclick = () => { $('toast').hidden = true; if (undone) put(undone); undone = null; };
+
+/* Settings sheet */
+function openSettings(host) {
+  $('gcal').value = goals().cal || ''; $('gpro').value = goals().protein || ''; $('host').value = host || store.host;
+  drawState(); $('gsheet').showModal(); document.activeElement?.blur();
+}
+$('gear').onclick = $('setgoals').onclick = () => openSettings();
+$('gcancel').onclick = () => $('gsheet').close();
+$('gsave').onclick = () => {
+  const cal = num($('gcal').value), protein = num($('gpro').value, 9999);
+  if (cal !== goals().cal || protein !== goals().protein) put({id: 'goals', cal, protein});
+  $('gsheet').close();
+};
+const HOST = /^[a-z0-9-]+(\.[a-z0-9-]+)+\.ts\.net(:\d+)?$/;
+$('connect').onclick = async () => {
+  const host = $('host').value.trim().toLowerCase().replace(/^https:\/\//, '').replace(/\/.*$/, '');
+  if (!HOST.test(host)) { $('sstate').textContent = 'That doesn’t look like a Tailscale address. It should end in .ts.net, with a port.'; return; }
+  await syncing;
+  store.host = host; trouble = ''; store.synced = 0; store.dirty = Object.keys(store.recs); keep();
+  drawState(); $('connect').disabled = true; await sync(); $('connect').disabled = false;
+};
+$('export').onclick = async () => {
+  const cell = v => { v = String(v); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
+  const rows = meals().sort((a, b) => a.when < b.when ? -1 : 1).map(m => [m.when.slice(0, 10), m.when.slice(11), m.cal, m.protein, m.name, m.source].map(cell).join(','));
+  const file = new File([['date,time,calories,protein_g,name,source', ...rows].join('\n')], `meals-${today()}.csv`, {type: 'text/csv'});
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({files: [file]})) { try { await navigator.share({files: [file]}); } catch {} return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+};
+
+/* Pull a sheet down by its top edge to close it */
+for (const box of [$('sheet'), $('gsheet')]) {
+  const head = box.querySelector('.head'); let y = null;
+  const move = d => { box.style.transform = d ? `translateY(${d}px)` : ''; };
+  head.onpointerdown = e => { if (!e.target.closest('button')) { y = e.clientY; head.setPointerCapture(e.pointerId); box.style.transition = 'none'; } };
+  head.onpointermove = e => { if (y !== null) move(Math.max(0, e.clientY - y)); };
+  head.onpointerup = head.onpointercancel = e => {
+    if (y === null) return;
+    const far = e.type === 'pointerup' && e.clientY - y > 110; y = null;
+    if (far) box.close();
+    box.style.transition = far ? '' : 'transform .3s var(--ease)'; move(0);
+  };
+}
+
+/* Navigation */
+$('add').onclick = () => { if (view === 'trends') day = null; openSheet(); };
+$('tabs').onclick = e => { const v = e.target.dataset.v; if (!v) return; if (v === 'today') openDay(today()); else { view = v; picked = null; draw(); $('trends').scrollTop = 0; } };
+$('prev').onclick = () => openDay(shift(day ?? today(), -1));
+$('next').onclick = () => openDay(shift(day ?? today(), 1));
+$('list').onclick = e => { const m = store.recs[e.target.closest('.row')?.dataset.id]; if (m) openSheet(m); };
+$('days').onclick = e => { const d = e.target.closest('.row')?.dataset.day; if (d) openDay(d); };
+$('chart').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = Number(b.dataset.i); picked = picked === i ? null : i; draw(); };
+$('range').onclick = e => { const n = Number(e.target.dataset.n); if (n) { range = n; picked = null; draw(); } };
+$('metric').onclick = e => { const m = e.target.dataset.m; if (m) { metric = m; draw(); } };
+$('more').onclick = () => { shown += 30; draw(); };
+
+addEventListener('storage', e => { if (e.key === KEY) { store = read(); draw(); } });
+addEventListener('online', sync);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { draw(); sync(); } });
+setInterval(() => { if (document.hidden) return; if (view === 'today') draw(); if (store.dirty.length) sync(); }, 60000);
+
+draw(); sync();
+navigator.storage?.persist?.();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+// A setup link carries the server address; connecting still takes a tap, so a stray link can't redirect the log
+const setup = new URLSearchParams(location.hash.slice(1)).get('server');
+if (setup && HOST.test(setup) && setup !== store.host) openSettings(setup);
+}
+</script>
+</body>
+</html>
