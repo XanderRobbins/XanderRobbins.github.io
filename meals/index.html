@@ -70,7 +70,9 @@ section { margin-top: 34px; }
 section .note { margin-top: 4px; font-size: 15px; }
 
 #orb { display: block; width: 100%; max-width: 400px; margin: 2px auto 0; padding: 0; overflow: visible; }
-#orb text { text-anchor: middle; font-weight: 700; }
+#grip { pointer-events: stroke; touch-action: none; cursor: grab; }
+#grip:active { cursor: grabbing; }
+#orb text { pointer-events: none; text-anchor: middle; font-weight: 700; }
 #orb .hr { font-size: 13px; font-weight: 500; fill: var(--soft); }
 #orb .big { font-size: 66px; letter-spacing: -.04em; }
 #orb .cap { font-size: 16px; font-weight: 600; }
@@ -294,10 +296,14 @@ dialog[open] { animation: up .42s var(--ease); }
       <g clip-path="url(#cIn)"><ellipse cx="180" cy="288" rx="92" ry="46" fill="url(#gGlow)"/></g>
       <circle cx="180" cy="180" r="120" fill="url(#gDepth)"/>
     </g>
+    <g id="shell">
+      <path d="M222.7 74.3A114 114 0 0 1 293.4 191.9A175.6 175.6 0 0 0 222.7 74.3zM164.1 292.9A114 114 0 0 1 81.3 237.0A277.5 277.5 0 0 0 164.1 292.9zM66.6 168.1A114 114 0 0 1 87.8 113.0A-707.5 -707.5 0 0 0 66.6 168.1zM271.7 218.2a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM270.7 233.2a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0z" fill="#c6daf9" fill-opacity=".72"/>
+      <circle cx="180" cy="180" r="119" fill="none" stroke="url(#gRim)" stroke-width="2.500"/>
+    </g>
     <g id="nums"><g clip-path="url(#cOut)" fill="#15181e"><text class="big" x="180" y="194"></text><text class="cap" x="180" y="222"></text></g><g clip-path="url(#cIn)" fill="#fff"><text class="big" x="180" y="194"></text><text class="cap" x="180" y="222"></text></g></g>
     <path d="M92 132a100 100 0 0 1 176 0q-40-30-88-30t-88 30z" fill="url(#gShine)" opacity=".62"/>
-    <circle cx="180" cy="180" r="119" fill="none" stroke="url(#gRim)" stroke-width="2.500"/>
     <g id="dots"></g>
+    <circle id="grip" cx="180" cy="180" r="116" fill="none" stroke="#fff" stroke-opacity="0" stroke-width="64"/>
   </svg>
 
   <div class="glass" id="protein"><b id="pnum"></b><span id="pleft"></span><button id="setgoals" hidden>Set goals</button><i id="pbar"><u></u></i></div>
@@ -649,7 +655,8 @@ const at = (m, r) => { const a = (m / 1440 * 360 + 90) * Math.PI / 180; return [
 $('ticks').innerHTML = Array.from({length: 48}, (_, i) => { const [a, b] = at(i * 30, i % 2 ? 140 : 138), [c, d] = at(i * 30, 144); return `<path d="M${a} ${b}L${c} ${d}"/>`; }).join('');
 let level = 0, target = 0, frame = 0, last = 0, clockT = 0;
 let pourT = 1, from = 0;                         // progress of the current rise or fall
-let lean = 0, spin = 0, down = 0, chop = 0, jolt = 0;   // liquid's angle and speed, where gravity says level is, choppiness from sloshing and from shakes
+let lean = 0, spin = 0, chop = 0;                // the liquid's angle, its speed, and choppiness
+let glass = 0, whirl = 0, pulled = 0;            // the sphere's angle, its speed, and how far a finger has pulled it since the last frame
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 function surface(y, amp, phase, end) {
   // Drawn level, then turned about the orb's centre so the surface stays flat to the ground
@@ -672,11 +679,12 @@ function step(now) {
     pourT = Math.min(1, pourT + dt / 1.9);
     level = pourT === 1 ? target : Math.max(0, Math.min(1, from + (target - from) * (1 - Math.exp(-6 * pourT) * Math.cos(9 * pourT))));
   }
-  // A lightly damped spring: the liquid overshoots level and sloshes back
-  const off = Math.atan2(Math.sin(down + .025 * Math.sin(clockT * .9) - lean), Math.cos(down + .025 * Math.sin(clockT * .9) - lean));
-  spin += (off * 46 - spin * 2.4) * dt; lean += spin * dt;
-  jolt *= Math.exp(-dt * 2.5);
-  chop += (Math.min(15, Math.abs(spin) * 2.2 + jolt) - chop) * Math.min(1, dt * 3);
+  if (finger !== null) { glass += pulled; whirl += (Math.max(-22, Math.min(22, pulled / Math.max(dt, .004))) - whirl) * .35; pulled = 0; }
+  else { whirl *= Math.exp(-dt * .8); glass += whirl * dt; }
+  $('shell').setAttribute('transform', `rotate(${(glass * 180 / Math.PI % 360).toFixed(1)} 180 180)`);
+  // Gravity pulls the liquid level while the turning glass drags it along, so it overshoots and sloshes back
+  spin += ((whirl - spin) * 3.4 - 46 * Math.sin(lean - .025 * Math.sin(clockT * .9))) * dt; lean += spin * dt;
+  chop += (Math.min(13, Math.abs(spin) * 2 + Math.abs(whirl) * .5) - chop) * Math.min(1, dt * 3);
   pour(4.5 + chop + 8 * (1 - pourT) ** 2, clockT * 1.7);
   frame = requestAnimationFrame(step);
 }
@@ -686,50 +694,16 @@ function fill(to) {
   else if (!frame) { last = performance.now(); frame = requestAnimationFrame(step); }
 }
 
-/* Phone motion. The reading includes shakes as well as gravity, so both tip the liquid. */
-const iPhone = CSS.supports('-webkit-touch-callout', 'none');   // only iPhones and iPads support this
-const asks = [globalThis.DeviceMotionEvent, globalThis.DeviceOrientationEvent].filter(e => typeof e?.requestPermission === 'function');
-let flip = iPhone ? -1 : 1, steady = 0;   // iPhones report the opposite sign to the spec
-let felt = false, motion = false, asking = false, prior = null;
-function tip(x, y, z) {
-  felt = true;
-  if (prior) jolt = Math.min(12, jolt + Math.max(0, Math.hypot(x - prior[0], y - prior[1], z - prior[2]) - .6) * .7);
-  prior = [x, y, z];
-  const size = Math.hypot(x, y); if (size < 1.2) return;   // lying flat: no direction to fall in
-  const to = -Math.atan2(-x, y) - (screen.orientation?.angle ?? 0) * Math.PI / 180, k = Math.min(1, size / 5) * .5;
-  down += Math.atan2(Math.sin(to - down), Math.cos(to - down)) * k;
-}
-addEventListener('devicemotion', e => {
-  const g = e.accelerationIncludingGravity; if (!g || g.x === null || g.y === null) return;
-  motion = true;
-  // Phones are held upright nearly always, so a steadily upside-down reading means the sign is wrong
-  steady += (g.y * flip - steady) * .02; if (steady < -7) { flip = -flip; steady = -steady; }
-  tip(g.x * flip, g.y * flip, (g.z ?? 0) * flip);
-});
-// Only used when the phone reports its angle but not its movement
-addEventListener('deviceorientation', e => {
-  if (motion || e.beta === null || e.gamma === null) return;
-  const b = e.beta * Math.PI / 180, c = e.gamma * Math.PI / 180;
-  tip(-9.8 * Math.cos(b) * Math.sin(c), 9.8 * Math.sin(b), 9.8 * Math.cos(b) * Math.cos(c));
-});
-// iPhones forget the answer every time the page loads, so only ask when the circle itself is tapped
-async function askMotion() {
-  if (felt || asking || !asks.length) return;
-  asking = true;
-  try {
-    // Both are asked before waiting, because the tap only counts for a moment
-    const said = await Promise.all(asks.map(e => e.requestPermission()));
-    if (!said.includes('granted')) toast('Motion is off until you reopen the app.');
-    else setTimeout(() => { if (!felt) toast('Your phone said yes but isn’t sending motion.'); }, 2000);
-  } catch {} finally { asking = false; }
-}
-$('orb').onclick = () => { spin += (Math.random() < .5 ? -1 : 1) * 3; askMotion(); };
-// Scrolling sloshes it too, which needs no permission
-let scrolled = 0;
-$('today').addEventListener('scroll', () => {
-  const d = Math.max(-40, Math.min(40, $('today').scrollTop - scrolled)); scrolled = $('today').scrollTop;
-  jolt = Math.min(12, jolt + Math.abs(d) * .12); spin += d * .02;
-}, {passive: true});
+/* Grab the rim to spin the glass. It keeps turning after a flick and drags the liquid round with it. */
+const grip = $('grip');
+let finger = null, bearing = 0;
+const aim = e => { const b = $('orb').getBoundingClientRect(), k = b.width / 360; return Math.atan2(e.clientY - b.top - 180 * k, e.clientX - b.left - 180 * k); };
+grip.onpointerdown = e => { if (finger !== null) return; finger = e.pointerId; bearing = aim(e); pulled = 0; grip.setPointerCapture(finger); };
+grip.onpointermove = e => { if (e.pointerId !== finger) return; const to = aim(e), d = to - bearing; pulled += Math.atan2(Math.sin(d), Math.cos(d)); bearing = to; };
+grip.onpointerup = grip.onpointercancel = e => { if (e.pointerId === finger) finger = null; };
+// Keeps the page from scrolling under the spin
+grip.addEventListener('touchstart', e => e.preventDefault(), {passive: false});
+$('orb').onclick = e => { if (e.target !== grip) spin += (Math.random() < .5 ? -1 : 1) * 3; };
 
 function drawToday() {
   const cur = day ?? today(), map = byDay(), list = (map[cur] ?? []).sort((a, b) => a.when < b.when ? -1 : 1), g = goals();
@@ -1162,8 +1136,7 @@ async function refresh() {
   try {
     const seen = new Date((await fetch('./', {method: 'HEAD', cache: 'no-store'})).headers.get('last-modified')).getTime();
     if (!(seen > new Date(document.lastModified).getTime() + 1000) || sessionStorage.getItem('tried') === String(seen)) return;
-    // A reload would also make an iPhone forget its motion permission
-    if ((felt && asks.length) || document.querySelector('dialog[open]') || live()?.ex || syncing) return;
+    if (document.querySelector('dialog[open]') || live()?.ex || syncing) return;
     sessionStorage.setItem('tried', seen); location.reload();
   } catch {}
 }
