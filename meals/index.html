@@ -200,6 +200,25 @@ dialog[open] { animation: up .42s var(--ease); }
 .spark { display: flex; align-items: flex-end; justify-content: flex-end; gap: 3px; height: 30px; }
 .spark i { flex: 0 1 7px; border-radius: 3px; background: #c9d0db; }
 .spark i:last-child { background: var(--blue); }
+#kind { width: 250px; margin: 4px auto 14px; }
+#kind button { min-height: 38px; }
+.week { display: flex; justify-content: space-between; gap: 4px; }
+.week button { width: 44px; padding: 0; border-radius: 50%; background: var(--fill); font-weight: 600; color: var(--soft); }
+.week [aria-pressed=true] { background: var(--blue); color: #fff; }
+.tall { border-radius: 26px; padding: 14px 18px; font-size: 15px; font-weight: 500; color: var(--soft); }
+.tall span { display: flex; gap: 10px; }
+.tall:focus-within { outline: 2px solid var(--blue); }
+#psheet .two { gap: 12px; }
+#psheet .two input { font-size: 38px; }
+#psheet .seg, #kind { background: rgba(226,231,239,.7); }
+#psheet .seg button { padding: 0 4px; }
+#pout { display: flex; justify-content: space-around; gap: 8px; padding: 16px 8px; border-radius: 28px; text-align: center; font-size: 15px; color: var(--soft); }
+#pout b { display: block; font-size: 28px; line-height: 1.2; letter-spacing: -.03em; color: var(--blue-lo); }
+.line input[type=date] { flex: 0 1 auto; text-align: right; }
+#csheet { height: fit-content; margin-top: auto; margin-bottom: 0; }
+#chost { font-weight: 600; overflow-wrap: anywhere; }
+.chart u { position: absolute; inset-inline: 0; height: 2px; border-radius: 1px; background: var(--ink); opacity: .55; }
+.chart button { position: relative; }
 #gmoreold { display: block; margin: 6px auto 0; font-weight: 600; color: var(--blue); }
 #gstages { margin-top: 6px; }
 #gstages .i, #gchips .i, #glist .i { width: 16px; height: 16px; margin-right: 4px; stroke-width: 3; vertical-align: -2px; }
@@ -237,6 +256,7 @@ dialog[open] { animation: up .42s var(--ease); }
 .big2 input::placeholder { color: #c9ced7; }
 .big2:focus-within { outline: 2px solid var(--blue); }
 .big2 button, #gdo .line button { width: 44px; padding: 0; display: grid; place-items: center; color: var(--blue); }
+#gsheet .line #gpro { flex: 0 0 90px; text-align: right; font-size: 20px; font-weight: 700; }
 #gdo .line b { min-width: 22px; text-align: center; color: var(--ink); font-size: 18px; }
 #gdo .line > span { flex: 1; }
 #gstep { background: none; padding: 0; }
@@ -306,6 +326,8 @@ dialog[open] { animation: up .42s var(--ease); }
     <circle id="grip" cx="180" cy="180" r="116" fill="none" stroke="#fff" stroke-opacity="0" stroke-width="64"/>
   </svg>
 
+  <div class="seg" id="kind" role="group" aria-label="Kind of day"><button data-k="gym">Gym day</button><button data-k="rest">Rest day</button></div>
+
   <div class="glass" id="protein"><b id="pnum"></b><span id="pleft"></span><button id="setgoals" hidden>Set goals</button><i id="pbar"><u></u></i></div>
 
   <section>
@@ -320,7 +342,7 @@ dialog[open] { animation: up .42s var(--ease); }
   <div class="seg glass" id="range"><button data-n="7">Week</button><button data-n="30">Month</button><button data-n="90">3 months</button><button data-n="365">Year</button></div>
   <div>
     <div class="lead"><div><b id="lnum"></b><p id="ltext" aria-live="polite"></p></div><div class="seg" id="metric"><button data-m="cal">Calories</button><button data-m="protein">Protein</button></div></div>
-    <div class="chart" id="chart"></div><div class="labels" id="labels"></div>
+    <div class="chart" id="chart"></div><div class="labels" id="labels"></div><p class="note" id="marks" style="margin-top:8px;font-size:15px"></p>
   </div>
   <section id="stats"><h2>The numbers</h2><dl id="facts"></dl></section>
   <section id="hours"><h2>Time of day</h2><p class="note" id="htext"></p><div class="chart many low" id="hchart"></div><div class="axis"><span>12 AM</span><span>6 AM</span><span>noon</span><span>6 PM</span><span>12 AM</span></div></section>
@@ -401,14 +423,49 @@ dialog[open] { animation: up .42s var(--ease); }
   </div>
 </dialog>
 
+<dialog id="psheet" aria-labelledby="ptitle">
+  <div class="head"><button id="pcancel">Cancel</button><h2 id="ptitle">Work out my goals</h2><button id="puse">Use these</button></div>
+  <div class="body">
+    <div class="seg" id="psex" role="group" aria-label="Sex, for the calorie formula"><button data-s="m">Male</button><button data-s="f">Female</button></div>
+    <div class="two">
+      <label class="glass">Age<input id="page" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="0"></label>
+      <div class="glass tall">Height, ft and in<span><input id="pft" inputmode="numeric" autocomplete="off" maxlength="1" placeholder="0" aria-label="Feet"><input id="pin" inputmode="decimal" autocomplete="off" maxlength="4" placeholder="0" aria-label="Inches"></span></div>
+      <label class="glass">Weight now, lb<input id="pnow" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="0"></label>
+      <label class="glass">Goal weight, lb<input id="pgoal" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="0"></label>
+    </div>
+    <label class="line">Reach it by<input id="pby" type="date"></label>
+    <h2>Outside the gym, you’re</h2>
+    <div class="seg" id="pact"><button data-a="0">Mostly sitting</button><button data-a="1">Walking a bit</button><button data-a="2">On your feet</button></div>
+    <h2>Gym days</h2>
+    <div class="week" id="pdays"></div>
+    <div class="glass" id="pout" hidden></div>
+    <p class="note" id="pmsg" role="status"></p>
+  </div>
+</dialog>
+
+<dialog id="csheet" aria-labelledby="ctitle">
+  <div class="head"><button id="cno">Not now</button><h2 id="ctitle">Back up to your server?</h2><button id="cyes">Connect</button></div>
+  <div class="body">
+    <p class="note">This keeps a second copy of your meals and workouts on your home server, and lets photos be read. You only need to do it once.</p>
+    <p id="chost"></p>
+    <p class="note" id="cstate" role="status"></p>
+    <button class="wide glass blue" id="cgo">Connect</button>
+  </div>
+</dialog>
+
 <dialog id="gsheet" aria-labelledby="gtitle">
   <div class="head"><button id="gcancel">Cancel</button><h2 id="gtitle">Goals and settings</h2><button id="gsave">Save</button></div>
   <div class="body">
+    <button class="wide glass blue" id="calc">Work it out from my weight and goal</button>
     <div class="two">
-      <label class="glass">Daily calories<input id="gcal" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="0"></label>
-      <label class="glass">Daily protein, g<input id="gpro" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="0"></label>
+      <label class="glass">Gym day calories<input id="gcal" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="0"></label>
+      <label class="glass">Rest day calories<input id="grest" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="0"></label>
     </div>
-    <p class="note">Leave one blank to skip that goal.</p>
+    <div class="line"><span>Daily protein, grams</span><input id="gpro" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="0" aria-label="Daily protein, grams"></div>
+    <p class="note">Leave rest days blank to use one number every day.</p>
+    <h2>Usual gym days</h2>
+    <div class="week" id="gdays"></div>
+    <p class="note">Logging a workout also makes it a gym day, and you can switch any day on the Today tab.</p>
     <h2>Home server</h2>
     <p class="note" id="sstate" role="status"></p>
     <div class="line"><input id="host" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Server address" placeholder="Server address"><button id="connect">Connect</button></div>
@@ -442,7 +499,7 @@ const press = (box, key, val) => { for (const b of $(box).children) b.setAttribu
 /* Store: everything lives on the phone first, then syncs to the home server when it can be reached.
    recs holds meals, lifts and the 'goals' record by id; dirty lists the ids the server hasn't confirmed. */
 const KEY = 'meals.v1';
-const blank = () => ({recs: {}, dirty: [], cursor: 0, epoch: null, host: '', synced: 0, gym: null});
+const blank = () => ({recs: {}, dirty: [], cursor: 0, epoch: null, host: '', synced: 0, gym: null, asked: ''});
 const read = () => { try { return {...blank(), ...JSON.parse(localStorage.getItem(KEY))}; } catch { return blank(); } };
 let store = read();
 const keep = () => localStorage.setItem(KEY, JSON.stringify(store));
@@ -705,8 +762,86 @@ grip.onpointerup = grip.onpointercancel = e => { if (e.pointerId === finger) fin
 grip.addEventListener('touchstart', e => e.preventDefault(), {passive: false});
 $('orb').onclick = e => { if (e.target !== grip) spin += (Math.random() < .5 ? -1 : 1) * 3; };
 
+/* Gym days and rest days. A tap on Today decides; otherwise a logged workout does, then the usual weekdays. */
+const dayKind = d => store.recs[`day-${d}`]?.kind === 'day' ? store.recs[`day-${d}`].on : null;
+const split = () => { const g = goals(); return !!(g.cal && g.rest && g.rest !== g.cal); };
+const trained = () => new Set(Object.values(store.recs).filter(r => r.kind === 'lift' && !r.deleted).map(r => r.at.slice(0, 10)));
+const isGym = (d, did = trained()) => dayKind(d) ?? (did.has(d) || !!goals().days?.includes(toDate(d).getDay()));
+const calGoal = (d, did) => { const g = goals(); return split() && !isGym(d, did) ? g.rest : g.cal; };
+$('kind').onclick = e => { const k = e.target.dataset.k, d = day ?? today(); if (k) put({id: `day-${d}`, kind: 'day', on: k === 'gym'}); };
+
+let week = new Set();
+const NAMES = Array.from({length: 7}, (_, i) => new Date(2023, 0, 1 + i));
+function drawWeek() {
+  for (const id of ['gdays', 'pdays']) $(id).innerHTML = NAMES.map((d, i) => `<button data-d="${i}" aria-pressed="${week.has(i)}" aria-label="${esc(d.toLocaleDateString([], {weekday: 'long'}))}">${esc(d.toLocaleDateString([], {weekday: 'narrow'}))}</button>`).join('');
+}
+$('gdays').onclick = $('pdays').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = Number(b.dataset.d); week.has(i) ? week.delete(i) : week.add(i); drawWeek(); drawPlan(); };
+
+/* Calorie calculator: Mifflin-St Jeor for resting burn, plus daily movement, plus about 250 calories a workout.
+   500 calories a day is about a pound a week. */
+let who = {sex: '', active: 0}, plan = null;
+const val = id => parseFloat($(id).value.replace(',', '.')) || 0;
+const lbs = n => +n.toFixed(1);
+function work(v, n) {
+  if (v.age < 18) return {error: 'This calculator is only for adults. A doctor can help set a goal that fits you.'};
+  if (v.age > 100 || v.inches < 48 || v.inches > 90 || v.weight < 70 || v.weight > 800 || v.goal < 70 || v.goal > 800) return {error: 'One of those numbers looks off. Check your age, height and weights.'};
+  const least = Math.ceil(18.5 * v.inches ** 2 / 703);
+  if (v.goal < least && v.goal <= v.weight) return {error: `That goal is below a healthy weight for your height. The lowest would be about ${least} lb.`};
+  const burn = (10 * v.weight * .453592 + 6.25 * v.inches * 2.54 - 5 * v.age + (v.sex === 'm' ? 5 : -161)) * [1.3, 1.45, 1.6][v.active] + 250 * n / 7;
+  const gap = v.goal - v.weight, floor = v.sex === 'm' ? 1500 : 1200;
+  let rate = 0, slow = false;
+  if (gap) {
+    const weeks = (toDate(v.by) - toDate(today())) / 6048e5;
+    if (!(weeks >= 1)) return {error: 'Pick a date at least a week away.'};
+    const want = gap / weeks;
+    // At most 1% of body weight a week down (2 lb at most), or half that up, and never below a basic minimum intake
+    rate = Math.max(-Math.min(2, v.weight * .01), Math.min(1, v.weight * .005, want));
+    if (gap < 0) rate = Math.min(0, Math.max(rate, (Math.min(floor, burn) - burn) / 500));
+    slow = Math.abs(rate) < Math.abs(want) - .02;
+  }
+  const avg = burn + rate * 500, ten = x => Math.round(x / 10) * 10;
+  const extra = n > 0 && n < 7 ? Math.max(0, Math.min(300, (avg - floor) * 7 / n)) : 0, rest = avg - extra * n / 7;
+  let text = 'This should keep your weight about where it is.';
+  if (gap && Math.abs(rate) < .1) text = 'There’s almost no room to eat less safely. Moving more would help you more than cutting food.';
+  else if (gap) {
+    const end = new Date(); end.setDate(end.getDate() + Math.round(gap / rate * 7));
+    const when = end.toLocaleDateString([], {month: 'short', day: 'numeric', year: 'numeric'}), pace = `about ${lbs(Math.abs(rate))} lb a week`;
+    text = slow ? `That date is too soon to do safely. At ${pace}, you’d reach ${lbs(v.goal)} lb around ${when}.` : `You’d ${gap < 0 ? 'lose' : 'gain'} ${pace} and reach ${lbs(v.goal)} lb around ${when}.`;
+  }
+  return {cal: ten(rest + extra), rest: extra >= 10 ? ten(rest) : 0, protein: Math.round(v.goal * .8 / 5) * 5, burn: ten(burn), text};
+}
+function drawPlan() {
+  press('psex', 's', who.sex); press('pact', 'a', who.active);
+  const v = {...who, age: Math.round(val('page')), inches: val('pft') * 12 + val('pin'), weight: val('pnow'), goal: val('pgoal'), by: $('pby').value};
+  const full = v.sex && v.age && val('pft') && v.weight && v.goal && (v.by || v.goal === v.weight);
+  plan = full ? {...work(v, week.size), v} : null;
+  const good = !!plan && !plan.error;
+  $('puse').disabled = !good; $('pout').hidden = !good;
+  $('pmsg').textContent = !plan ? 'Fill in everything above to see your numbers.' : plan.error ?? `${plan.text} You burn about ${fmt(plan.burn)} a day. These are estimates, so adjust if the scale disagrees after 2 or 3 weeks.`;
+  if (!good) return;
+  $('pout').innerHTML = [[fmt(plan.cal), plan.rest ? 'on gym days' : 'calories a day'], ...(plan.rest ? [[fmt(plan.rest), 'on rest days']] : []), [`${plan.protein} g`, 'protein']].map(([a, b]) => `<span><b>${a}</b>${b}</span>`).join('');
+}
+$('calc').onclick = () => {
+  const p = goals().plan;
+  who = {sex: p?.sex ?? '', active: p?.active ?? 0};
+  $('page').value = p ? new Date().getFullYear() - p.born : ''; $('pft').value = p ? Math.floor(p.inches / 12) : ''; $('pin').value = p ? lbs(p.inches % 12) : '';
+  $('pnow').value = p?.weight ?? ''; $('pgoal').value = p?.goal ?? '';
+  $('pby').min = shift(today(), 7); $('pby').value = p?.by > shift(today(), 7) ? p.by : shift(today(), 84);
+  drawPlan(); $('psheet').showModal(); $('psheet').scrollTop = 0; document.activeElement?.blur();
+};
+$('psex').onclick = e => { if (e.target.dataset.s) { who.sex = e.target.dataset.s; drawPlan(); } };
+$('pact').onclick = e => { if (e.target.dataset.a) { who.active = Number(e.target.dataset.a); drawPlan(); } };
+for (const id of ['page', 'pft', 'pin', 'pnow', 'pgoal', 'pby']) $(id).oninput = drawPlan;
+$('pcancel').onclick = () => $('psheet').close();
+$('puse').onclick = () => {
+  const {age, ...v} = plan.v;
+  put({id: 'goals', cal: plan.cal, rest: plan.rest, protein: plan.protein, days: [...week].sort(), plan: {...v, born: new Date().getFullYear() - age}});
+  $('psheet').close(); $('gsheet').close(); toast('Goals updated');
+};
+
 function drawToday() {
-  const cur = day ?? today(), map = byDay(), list = (map[cur] ?? []).sort((a, b) => a.when < b.when ? -1 : 1), g = goals();
+  const cur = day ?? today(), map = byDay(), list = (map[cur] ?? []).sort((a, b) => a.when < b.when ? -1 : 1), g = {...goals(), cal: calGoal(cur)};
+  $('kind').hidden = !split(); press('kind', 'k', isGym(cur) ? 'gym' : 'rest');
   const long = say(cur, {month: 'long', day: 'numeric'}), weekday = say(cur, {weekday: 'long'});
   $('dname').textContent = cur === today() ? 'Today' : cur === shift(today(), -1) ? 'Yesterday' : weekday;
   const waiting = store.host && trouble && store.dirty.length;
@@ -758,9 +893,11 @@ function drawTrends() {
   $('ltext').textContent = p ? `${p.name}${!p.n ? ', nothing logged' : p.days.length > 1 ? ', daily average' : ''}`
     : !base.length ? 'Nothing logged in this stretch yet.'
     : `${word} a day` + (old.length >= 3 && base.length >= 3 ? Math.abs(diff) < avg * .02 ? `, about the same as ${than}` : `, ${fmt(Math.abs(diff))}${unit} ${diff > 0 ? 'more' : 'less'} than ${than}` : '');
-  const goal = g[k], top = Math.max(1, goal * 1.12, ...bars.map(b => b.val));
+  const did = trained(), marks = k === 'cal' && split(), dayGoal = b => mean(b.days.map(d => calGoal(d, did)));
+  const goal = marks ? 0 : k === 'cal' ? g.cal || g.rest : g[k], top = Math.max(1, goal * 1.12, marks ? Math.max(g.cal, g.rest) * 1.06 : 0, ...bars.map(b => b.val));
   $('chart').className = `chart${bars.length > 13 ? ' many' : ''}${p ? ' picked' : ''}`; $('labels').className = `labels${bars.length > 13 ? ' many' : ''}`;
-  $('chart').innerHTML = bars.map((b, i) => `<button data-i="${i}" aria-pressed="${i === picked}" aria-label="${esc(b.name)}: ${b.n ? fmt(b.val) + unit : 'nothing logged'}"><i class="${b.n ? '' : 'none'}" style="height:${b.val / top * 100}%"></i></button>`).join('') + (goal ? `<div class="goal" style="bottom:${goal / top * 100}%"><span>Goal ${fmt(goal)}${unit}</span></div>` : '');
+  $('chart').innerHTML = bars.map((b, i) => `<button data-i="${i}" aria-pressed="${i === picked}" aria-label="${esc(b.name)}: ${b.n ? fmt(b.val) + unit : 'nothing logged'}"><i class="${b.n ? '' : 'none'}" style="height:${b.val / top * 100}%"></i>${marks ? `<u style="bottom:${dayGoal(b) / top * 100}%"></u>` : ''}</button>`).join('') + (goal ? `<div class="goal" style="bottom:${goal / top * 100}%"><span>Goal ${fmt(goal)}${unit}</span></div>` : '');
+  $('marks').hidden = !marks; if (marks) $('marks').textContent = `Lines show your goal: ${fmt(g.cal)} on gym days, ${fmt(g.rest)} on rest days.`;
   $('labels').innerHTML = bars.map(b => `<span>${esc(b.label)}</span>`).join('');
 
   const all = base.flatMap(d => map[d]), facts = [];
@@ -768,7 +905,8 @@ function drawTrends() {
   if (base.length) {
     let streak = 0; for (let d = map[t] ? t : shift(t, -1); map[d]; d = shift(d, -1)) streak++;
     if (g.protein) facts.push(['Reached protein goal', `${base.filter(d => sum(map[d], 'protein') >= g.protein).length} of ${base.length} days`]);
-    if (g.cal) facts.push(['Within 10% of calorie goal', `${base.filter(d => Math.abs(sum(map[d], 'cal') - g.cal) <= g.cal * .1).length} of ${base.length} days`]);
+    if (g.cal) facts.push(['Within 10% of calorie goal', `${base.filter(d => Math.abs(sum(map[d], 'cal') - calGoal(d, did)) <= calGoal(d, did) * .1).length} of ${base.length} days`]);
+    if (split()) for (const [on, name] of [[true, 'Gym'], [false, 'Rest']]) { const l = base.filter(d => isGym(d, did) === on); if (l.length) facts.push([`${name} day average`, `${fmt(mean(l.map(d => sum(map[d], 'cal'))))} cal`]); }
     const a = mean(base.map(d => Math.min(...map[d].map(m => mins(m.when))))), b = mean(base.map(d => Math.max(...map[d].map(m => mins(m.when)))));
     facts.push(['Usual first meal', clock(Math.round(a))], ['Usual last meal', clock(Math.round(b))], ['Eating window', `${Math.floor((b - a) / 60)} h ${Math.round((b - a) % 60)} min`]);
     facts.push(['Meals a day', (all.length / base.length).toFixed(1)], ['Average meal', `${fmt(mean(all.map(m => m.cal)))} cal, ${fmt(mean(all.map(m => m.protein)))} g`]);
@@ -892,7 +1030,7 @@ const stopAsk = () => { const c = ctl; ctl = null; c?.abort(); };
 $('shoot').onchange = $('pick').onchange = gotPhoto;
 $('redo').onclick = estimate;
 $('stop').onclick = () => { stopAsk(); $('sname').textContent = 'Stopped'; $('fixrow').hidden = false; busy(false); };
-for (const id of ['cal', 'pro', 'gcal', 'gpro']) $(id).oninput = e => { e.target.value = e.target.value.replace(/\..*$/, '').replace(/\D/g, ''); ready(); };
+for (const id of ['cal', 'pro', 'gcal', 'grest', 'gpro']) $(id).oninput = e => { e.target.value = e.target.value.replace(/\..*$/, '').replace(/\D/g, ''); ready(); };
 $('when').oninput = () => { draft.timed = true; };
 $('again').onclick = e => {
   const m = store.recs[e.target.closest('button')?.dataset.id]; if (!m || ctl) return;
@@ -1075,24 +1213,27 @@ $('wdel').onclick = () => {
 };
 
 /* Settings sheet */
-function openSettings(host) {
-  $('gcal').value = goals().cal || ''; $('gpro').value = goals().protein || ''; $('host').value = host || store.host;
+function openSettings() {
+  $('gcal').value = goals().cal || ''; $('gpro').value = goals().protein || ''; $('grest').value = goals().rest || ''; week = new Set(goals().days ?? []); drawWeek(); $('host').value = store.host;
   drawState(); $('gsheet').showModal(); document.activeElement?.blur();
 }
 $('gear').onclick = $('setgoals').onclick = () => openSettings();
 $('gcancel').onclick = () => $('gsheet').close();
 $('gsave').onclick = () => {
-  const cal = num($('gcal').value), protein = num($('gpro').value, 9999);
-  if (cal !== goals().cal || protein !== goals().protein) put({id: 'goals', cal, protein});
+  const g = goals(), a = num($('gcal').value), b = num($('grest').value), next = {...g, id: 'goals', cal: a || b, rest: a && b !== a ? b : 0, protein: num($('gpro').value, 9999), days: [...week].sort()};
+  if (['cal', 'rest', 'protein'].some(k => next[k] !== (g[k] ?? 0)) || String(next.days) !== String(g.days ?? [])) put(next);
   $('gsheet').close();
 };
 const HOST = /^[a-z0-9-]+(\.[a-z0-9-]+)+\.ts\.net(:\d+)?$/;
+async function join(host) {
+  await syncing;
+  store.host = host; trouble = ''; store.synced = 0; store.dirty = Object.keys(store.recs); keep();
+  drawState(); await sync();
+}
 $('connect').onclick = async () => {
   const host = $('host').value.trim().toLowerCase().replace(/^https:\/\//, '').replace(/\/.*$/, '');
   if (!HOST.test(host)) { $('sstate').textContent = 'That doesn’t look like a Tailscale address. It should end in .ts.net, with a port.'; return; }
-  await syncing;
-  store.host = host; trouble = ''; store.synced = 0; store.dirty = Object.keys(store.recs); keep();
-  drawState(); $('connect').disabled = true; await sync(); $('connect').disabled = false;
+  $('connect').disabled = true; await join(host); $('connect').disabled = false;
 };
 async function saveCsv(name, header, rows) {
   const cell = v => { v = String(v); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
@@ -1104,7 +1245,7 @@ $('export').onclick = () => saveCsv('meals', 'date,time,calories,protein_g,name,
 $('exportg').onclick = () => saveCsv('workouts', 'date,time,workout,exercise,final_weight_lb,reps,sets,weight_of_each_set_lb', lifts().map(l => [l.at.slice(0, 10), l.at.slice(11), WORK[l.work].name, EX[l.ex].name, l.weight, l.reps, l.sets, setsOf(l).join(' ')]));
 
 /* Pull a sheet down by its top edge to close it */
-for (const box of [$('sheet'), $('wsheet'), $('gsheet')]) {
+for (const box of [$('sheet'), $('wsheet'), $('gsheet'), $('psheet'), $('csheet')]) {
   const head = box.querySelector('.head'); let y = null;
   const move = d => { box.style.transform = d ? `translateY(${d}px)` : ''; };
   head.onpointerdown = e => { if (!e.target.closest('button')) { y = e.clientY; head.setPointerCapture(e.pointerId); box.style.transition = 'none'; } };
@@ -1149,7 +1290,20 @@ navigator.storage?.persist?.();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 // A setup link carries the server address; connecting still takes a tap, so a stray link can't redirect the log
 const setup = new URLSearchParams(location.hash.slice(1)).get('server');
-if (setup && HOST.test(setup) && setup !== store.host) openSettings(setup);
+// The home-screen icon keeps the link, so ask about each address once, not on every launch
+if (setup && HOST.test(setup) && setup !== store.host && setup !== store.asked) {
+  $('chost').textContent = setup;
+  const done = () => { store.asked = setup; keep(); };
+  $('cno').onclick = () => $('csheet').close();
+  $('csheet').onclose = done;
+  $('cyes').onclick = $('cgo').onclick = async () => {
+    done(); $('cyes').disabled = $('cgo').disabled = true; $('cstate').textContent = 'Connecting…';
+    await join(setup); $('cyes').disabled = $('cgo').disabled = false;
+    if (trouble) $('cstate').textContent = `${why[trouble] ?? 'The server had a problem.'} The address is saved, so it will keep trying by itself.`;
+    else { $('csheet').close(); toast('Connected and backed up'); }
+  };
+  $('csheet').showModal(); document.activeElement?.blur();
+}
 }
 </script>
 </body>
