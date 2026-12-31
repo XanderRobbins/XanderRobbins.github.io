@@ -74,7 +74,7 @@ section .note { margin-top: 4px; font-size: 15px; }
 #orb .hr { font-size: 13px; font-weight: 500; fill: var(--soft); }
 #orb .big { font-size: 66px; letter-spacing: -.04em; }
 #orb .cap { font-size: 16px; font-weight: 600; }
-#tilt { display: block; margin: -6px auto 0; font-size: 15px; font-weight: 600; color: var(--blue); }
+#tilt { display: block; width: max-content; margin: 2px auto 16px; padding: 0 20px; border-radius: 22px; font-weight: 600; }
 #protein { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 12px; margin: 10px 20px 0; width: auto; border-radius: 28px; padding: 14px 20px 18px; }
 @media (min-width: 560px) { #protein { width: 520px; margin-inline: auto; } }
 #protein b { font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -.03em; }
@@ -301,7 +301,7 @@ dialog[open] { animation: up .42s var(--ease); }
     <g id="dots"></g>
   </svg>
 
-  <button id="tilt" hidden>Let it move with my phone</button>
+  <button class="glass blue" id="tilt" hidden>Make it move with my phone</button>
 
   <div class="glass" id="protein"><b id="pnum"></b><span id="pleft"></span><button id="setgoals" hidden>Set goals</button><i id="pbar"><u></u></i></div>
 
@@ -439,7 +439,7 @@ const press = (box, key, val) => { for (const b of $(box).children) b.setAttribu
 /* Store: everything lives on the phone first, then syncs to the home server when it can be reached.
    recs holds meals, lifts and the 'goals' record by id; dirty lists the ids the server hasn't confirmed. */
 const KEY = 'meals.v1';
-const blank = () => ({recs: {}, dirty: [], cursor: 0, epoch: null, host: '', synced: 0, gym: null, tilt: false});
+const blank = () => ({recs: {}, dirty: [], cursor: 0, epoch: null, host: '', synced: 0, gym: null, tilt: ''});
 const read = () => { try { return {...blank(), ...JSON.parse(localStorage.getItem(KEY))}; } catch { return blank(); } };
 let store = read();
 const keep = () => localStorage.setItem(KEY, JSON.stringify(store));
@@ -652,7 +652,7 @@ const at = (m, r) => { const a = (m / 1440 * 360 + 90) * Math.PI / 180; return [
 $('ticks').innerHTML = Array.from({length: 48}, (_, i) => { const [a, b] = at(i * 30, i % 2 ? 140 : 138), [c, d] = at(i * 30, 144); return `<path d="M${a} ${b}L${c} ${d}"/>`; }).join('');
 let level = 0, target = 0, frame = 0, last = 0, clockT = 0;
 let pourT = 1, from = 0;                         // progress of the current rise or fall
-let lean = 0, spin = 0, down = 0, chop = 0;      // liquid's angle and speed, where gravity says level is, and choppiness
+let lean = 0, spin = 0, down = 0, chop = 0, jolt = 0;   // liquid's angle and speed, where gravity says level is, choppiness from sloshing and from shakes
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 function surface(y, amp, phase, end) {
   // Drawn level, then turned about the orb's centre so the surface stays flat to the ground
@@ -678,7 +678,8 @@ function step(now) {
   // A lightly damped spring: the liquid overshoots level and sloshes back
   const off = Math.atan2(Math.sin(down + .025 * Math.sin(clockT * .9) - lean), Math.cos(down + .025 * Math.sin(clockT * .9) - lean));
   spin += (off * 46 - spin * 2.4) * dt; lean += spin * dt;
-  chop += (Math.min(9, Math.abs(spin) * 2.2) - chop) * Math.min(1, dt * 3);
+  jolt *= Math.exp(-dt * 2.5);
+  chop += (Math.min(15, Math.abs(spin) * 2.2 + jolt) - chop) * Math.min(1, dt * 3);
   pour(4.5 + chop + 8 * (1 - pourT) ** 2, clockT * 1.7);
   frame = requestAnimationFrame(step);
 }
@@ -690,30 +691,46 @@ function fill(to) {
 
 /* Phone motion. The reading includes shakes as well as gravity, so both tip the liquid. */
 const iPhone = CSS.supports('-webkit-touch-callout', 'none');   // only iPhones and iPads support this
-const mustAsk = iPhone && typeof globalThis.DeviceMotionEvent?.requestPermission === 'function';
-let sensing = false, flip = iPhone ? -1 : 1, steady = 0;   // iPhones report the opposite sign to the spec
-function moved(e) {
-  const g = e.accelerationIncludingGravity; if (!g || g.x === null || g.y === null) return;
-  const x = g.x * flip, y = g.y * flip;
-  // Phones are held upright nearly always, so a steadily upside-down reading means the sign is wrong
-  steady += (y - steady) * .02; if (steady < -7) { flip = -flip; steady = -steady; return; }
+const asks = [globalThis.DeviceMotionEvent, globalThis.DeviceOrientationEvent].filter(e => typeof e?.requestPermission === 'function');
+let flip = iPhone ? -1 : 1, steady = 0;   // iPhones report the opposite sign to the spec
+let felt = false, motion = false, asking = false, prior = null;
+function tip(x, y, z) {
+  if (!felt) { felt = true; $('tilt').hidden = true; }
+  if (prior) jolt = Math.min(12, jolt + Math.max(0, Math.hypot(x - prior[0], y - prior[1], z - prior[2]) - .6) * .7);
+  prior = [x, y, z];
   const size = Math.hypot(x, y); if (size < 1.2) return;   // lying flat: no direction to fall in
   const to = -Math.atan2(-x, y) - (screen.orientation?.angle ?? 0) * Math.PI / 180, k = Math.min(1, size / 5) * .5;
   down += Math.atan2(Math.sin(to - down), Math.cos(to - down)) * k;
 }
-function listen() { if (!sensing) { sensing = true; addEventListener('devicemotion', moved); } $('tilt').hidden = true; }
-async function askMotion() {
-  if (sensing || !mustAsk) return;
-  let answer; try { answer = await DeviceMotionEvent.requestPermission(); } catch { return; }
-  store.tilt = answer === 'granted'; try { keep(); } catch {}
-  if (store.tilt) listen(); else toast('Motion is off. Close and reopen the app to try again.');
+addEventListener('devicemotion', e => {
+  const g = e.accelerationIncludingGravity; if (!g || g.x === null || g.y === null) return;
+  motion = true;
+  // Phones are held upright nearly always, so a steadily upside-down reading means the sign is wrong
+  steady += (g.y * flip - steady) * .02; if (steady < -7) { flip = -flip; steady = -steady; }
+  tip(g.x * flip, g.y * flip, (g.z ?? 0) * flip);
+});
+// Only used when the phone reports its angle but not its movement
+addEventListener('deviceorientation', e => {
+  if (motion || e.beta === null || e.gamma === null) return;
+  const b = e.beta * Math.PI / 180, c = e.gamma * Math.PI / 180;
+  tip(-9.8 * Math.cos(b) * Math.sin(c), 9.8 * Math.sin(b), 9.8 * Math.cos(b) * Math.cos(c));
+});
+async function askMotion(tapped) {
+  if (felt || asking || !asks.length) return;
+  asking = true;
+  try {
+    // Both are asked before waiting, because the tap only counts for a moment
+    const said = await Promise.all(asks.map(e => e.requestPermission()));
+    const now = said.includes('granted') ? 'yes' : 'no';
+    if (store.tilt !== now) { store.tilt = now; keep(); }
+    if (store.tilt === 'no') toast('Motion is off. Close the app fully and reopen it to be asked again.');
+    else if (tapped) setTimeout(() => { if (!felt) toast('Your phone said yes but isn’t sending motion.'); }, 2000);
+  } catch {} finally { asking = false; }
 }
-if (!mustAsk) listen(); else {
-  $('tilt').hidden = store.tilt;
-  // iPhones want a tap before sharing motion each time the app starts
-  addEventListener('click', () => { if (store.tilt) askMotion(); }, {capture: true});
-}
-$('tilt').onclick = askMotion;
+// iPhones only share motion after a tap, so the first tap anywhere asks, unless the answer was no
+for (const type of ['touchend', 'click']) addEventListener(type, e => { if (store.tilt !== 'no' && !e.target.closest?.('#tilt')) askMotion(); }, {capture: true, passive: true});
+$('tilt').onclick = () => askMotion(true);
+if (asks.length && matchMedia('(pointer: coarse)').matches) setTimeout(() => { $('tilt').hidden = felt; }, 1200);
 $('orb').onclick = () => { spin += (Math.random() < .5 ? -1 : 1) * 3; };
 
 function drawToday() {
@@ -730,7 +747,7 @@ function drawToday() {
   const cap = !g.cal ? 'calories' : cal > g.cal ? `${fmt(cal - g.cal)} calories over` : `${fmt(g.cal - cal)} calories left`;
   for (const t of $('nums').querySelectorAll('.big')) { t.textContent = fmt(cal); t.style.fontSize = cal > 9999 ? '54px' : ''; }
   for (const t of $('nums').querySelectorAll('.cap')) t.textContent = cap;
-  fill(Math.min(1, cal / (g.cal || usual)));
+  fill(.2 + .8 * Math.min(1, cal / (g.cal || usual)));   // never empty, so there is always liquid to move
   let hand = '';
   if (cur === today()) { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(), [a, b] = at(m, 130), [c, d] = at(m, 147); hand = `<path d="M${a} ${b}L${c} ${d}" stroke="#15181e" stroke-width="3" stroke-linecap="round"/>`; }
   $('dots').innerHTML = hand + [...list].sort((a, b) => b.cal - a.cal).map(m => { const [x, y] = at(mins(m.when), 141), r = Math.min(13, 5 + Math.sqrt(m.cal) / 4.2); return `<circle cx="${x}" cy="${y}" r="${r.toFixed(1)}" fill="url(#gLiquid)" stroke="#fff" stroke-width="2.5"/>`; }).join('');
@@ -1142,7 +1159,16 @@ $('more').onclick = () => { shown += 30; draw(); };
 
 addEventListener('storage', e => { if (e.key === KEY) { store = read(); loadLift(); draw(); } });
 addEventListener('online', sync);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { draw(); sync(); } });
+// The home-screen app can stay open for days, so look for a newer version when it comes back into view
+async function refresh() {
+  try {
+    const seen = new Date((await fetch('./', {method: 'HEAD', cache: 'no-store'})).headers.get('last-modified')).getTime();
+    if (!(seen > new Date(document.lastModified).getTime() + 1000) || sessionStorage.getItem('tried') === String(seen)) return;
+    if (document.querySelector('dialog[open]') || live()?.ex || syncing) return;
+    sessionStorage.setItem('tried', seen); location.reload();
+  } catch {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { draw(); refresh(); sync(); } });
 setInterval(() => { if (document.hidden) return; if (view === 'today') draw(); if (store.dirty.length) sync(); }, 60000);
 
 if (live()?.open) { view = 'gym'; loadLift(); }

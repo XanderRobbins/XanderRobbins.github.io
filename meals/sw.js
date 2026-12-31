@@ -14,7 +14,8 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const saved = await cache.match(key);
-    const fresh = fetch(e.request).then(async res => {
+    // Ask the site itself, not the browser's 10-minute copy
+    const fresh = fetch(e.request.mode === 'navigate' ? new Request(e.request.url, {cache: 'no-cache'}) : e.request).then(async res => {
       if (res.ok) await cache.put(key, res.clone());
       return res;
     });
