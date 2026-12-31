@@ -74,7 +74,6 @@ section .note { margin-top: 4px; font-size: 15px; }
 #orb .hr { font-size: 13px; font-weight: 500; fill: var(--soft); }
 #orb .big { font-size: 66px; letter-spacing: -.04em; }
 #orb .cap { font-size: 16px; font-weight: 600; }
-#tilt { display: block; width: max-content; margin: 2px auto 16px; padding: 0 20px; border-radius: 22px; font-weight: 600; }
 #protein { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 12px; margin: 10px 20px 0; width: auto; border-radius: 28px; padding: 14px 20px 18px; }
 @media (min-width: 560px) { #protein { width: 520px; margin-inline: auto; } }
 #protein b { font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -.03em; }
@@ -301,8 +300,6 @@ dialog[open] { animation: up .42s var(--ease); }
     <g id="dots"></g>
   </svg>
 
-  <button class="glass blue" id="tilt" hidden>Make it move with my phone</button>
-
   <div class="glass" id="protein"><b id="pnum"></b><span id="pleft"></span><button id="setgoals" hidden>Set goals</button><i id="pbar"><u></u></i></div>
 
   <section>
@@ -439,7 +436,7 @@ const press = (box, key, val) => { for (const b of $(box).children) b.setAttribu
 /* Store: everything lives on the phone first, then syncs to the home server when it can be reached.
    recs holds meals, lifts and the 'goals' record by id; dirty lists the ids the server hasn't confirmed. */
 const KEY = 'meals.v1';
-const blank = () => ({recs: {}, dirty: [], cursor: 0, epoch: null, host: '', synced: 0, gym: null, tilt: ''});
+const blank = () => ({recs: {}, dirty: [], cursor: 0, epoch: null, host: '', synced: 0, gym: null});
 const read = () => { try { return {...blank(), ...JSON.parse(localStorage.getItem(KEY))}; } catch { return blank(); } };
 let store = read();
 const keep = () => localStorage.setItem(KEY, JSON.stringify(store));
@@ -695,7 +692,7 @@ const asks = [globalThis.DeviceMotionEvent, globalThis.DeviceOrientationEvent].f
 let flip = iPhone ? -1 : 1, steady = 0;   // iPhones report the opposite sign to the spec
 let felt = false, motion = false, asking = false, prior = null;
 function tip(x, y, z) {
-  if (!felt) { felt = true; $('tilt').hidden = true; }
+  felt = true;
   if (prior) jolt = Math.min(12, jolt + Math.max(0, Math.hypot(x - prior[0], y - prior[1], z - prior[2]) - .6) * .7);
   prior = [x, y, z];
   const size = Math.hypot(x, y); if (size < 1.2) return;   // lying flat: no direction to fall in
@@ -715,23 +712,24 @@ addEventListener('deviceorientation', e => {
   const b = e.beta * Math.PI / 180, c = e.gamma * Math.PI / 180;
   tip(-9.8 * Math.cos(b) * Math.sin(c), 9.8 * Math.sin(b), 9.8 * Math.cos(b) * Math.cos(c));
 });
-async function askMotion(tapped) {
+// iPhones forget the answer every time the page loads, so only ask when the circle itself is tapped
+async function askMotion() {
   if (felt || asking || !asks.length) return;
   asking = true;
   try {
     // Both are asked before waiting, because the tap only counts for a moment
     const said = await Promise.all(asks.map(e => e.requestPermission()));
-    const now = said.includes('granted') ? 'yes' : 'no';
-    if (store.tilt !== now) { store.tilt = now; keep(); }
-    if (store.tilt === 'no') toast('Motion is off. Close the app fully and reopen it to be asked again.');
-    else if (tapped) setTimeout(() => { if (!felt) toast('Your phone said yes but isn’t sending motion.'); }, 2000);
+    if (!said.includes('granted')) toast('Motion is off until you reopen the app.');
+    else setTimeout(() => { if (!felt) toast('Your phone said yes but isn’t sending motion.'); }, 2000);
   } catch {} finally { asking = false; }
 }
-// iPhones only share motion after a tap, so the first tap anywhere asks, unless the answer was no
-for (const type of ['touchend', 'click']) addEventListener(type, e => { if (store.tilt !== 'no' && !e.target.closest?.('#tilt')) askMotion(); }, {capture: true, passive: true});
-$('tilt').onclick = () => askMotion(true);
-if (asks.length && matchMedia('(pointer: coarse)').matches) setTimeout(() => { $('tilt').hidden = felt; }, 1200);
-$('orb').onclick = () => { spin += (Math.random() < .5 ? -1 : 1) * 3; };
+$('orb').onclick = () => { spin += (Math.random() < .5 ? -1 : 1) * 3; askMotion(); };
+// Scrolling sloshes it too, which needs no permission
+let scrolled = 0;
+$('today').addEventListener('scroll', () => {
+  const d = Math.max(-40, Math.min(40, $('today').scrollTop - scrolled)); scrolled = $('today').scrollTop;
+  jolt = Math.min(12, jolt + Math.abs(d) * .12); spin += d * .02;
+}, {passive: true});
 
 function drawToday() {
   const cur = day ?? today(), map = byDay(), list = (map[cur] ?? []).sort((a, b) => a.when < b.when ? -1 : 1), g = goals();
@@ -1164,7 +1162,8 @@ async function refresh() {
   try {
     const seen = new Date((await fetch('./', {method: 'HEAD', cache: 'no-store'})).headers.get('last-modified')).getTime();
     if (!(seen > new Date(document.lastModified).getTime() + 1000) || sessionStorage.getItem('tried') === String(seen)) return;
-    if (document.querySelector('dialog[open]') || live()?.ex || syncing) return;
+    // A reload would also make an iPhone forget its motion permission
+    if ((felt && asks.length) || document.querySelector('dialog[open]') || live()?.ex || syncing) return;
     sessionStorage.setItem('tried', seen); location.reload();
   } catch {}
 }
