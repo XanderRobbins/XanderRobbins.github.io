@@ -227,25 +227,31 @@ dialog[open] { animation: up .42s var(--ease); }
 #gstick::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent, #f6f9ff 34px, #fff calc(100% - 10px), transparent); }
 #gstick.still { position: static; padding-block: 4px 0; }
 #gstick.still::before { display: none; }
-#gfig { width: 100%; height: clamp(170px, 31vh, 300px); -webkit-mask: linear-gradient(transparent, #000 9%, #000 90%, transparent); mask: linear-gradient(transparent, #000 9%, #000 90%, transparent); }
+#gfig { width: 100%; height: clamp(96px, 21vh, 220px); -webkit-mask: linear-gradient(transparent, #000 9%, #000 90%, transparent); mask: linear-gradient(transparent, #000 9%, #000 90%, transparent); }
 #gfig.arm { -webkit-mask: radial-gradient(closest-side, #000 70%, transparent); mask: radial-gradient(closest-side, #000 70%, transparent); }
 .fig.legs .limb { display: none; }
-#gstick.still #gfig { height: clamp(130px, 24vh, 240px); }
+#gstick.still #gfig { flex: 1; width: 0; height: clamp(110px, 19vh, 190px); }
 #gchips { display: flex; gap: 8px; width: max-content; max-width: 100%; margin: 6px auto 0; padding: 2px 20px; overflow-x: auto; scrollbar-width: none; }
 #gstick.still #gchips { display: none; }
 #gchips button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 20px; background: rgba(226,231,239,.8); font-size: 15px; font-weight: 600; color: var(--soft); }
 #gchips .done { background: var(--blue); color: #fff; }
 #gchips [aria-pressed=true] { box-shadow: 0 0 0 2px #fff inset, 0 0 0 2px var(--blue); color: var(--ink); }
 #gchips .done[aria-pressed=true] { color: #fff; }
-#glist h2 { display: flex; justify-content: space-between; margin-top: 22px; }
+#glist h2 { display: flex; justify-content: space-between; margin-top: 8px; }
 #glist h2:first-child { margin-top: 8px; }
 #glist h2 span { font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--blue); }
-#glist .row { grid-template-columns: 1fr auto; border: 0; }
-#glist .row .n { white-space: normal; }
-#glist .v.yes { color: var(--blue); }
-.ex { border-bottom: 1px solid var(--line); }
-.ex.open { margin: 6px -12px; padding: 0 12px 14px; border: 0; border-radius: 28px; background: #eef4ff; }
-.ex p { margin-bottom: 12px; font-size: 15px; color: var(--soft); }
+#glist .rail { display: flex; gap: 12px; margin: 0 -20px; padding: 10px 20px 26px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none; }
+.rail::-webkit-scrollbar { display: none; }
+.move { flex: 0 0 min(78%, 300px); display: flex; flex-direction: column; padding: 0 0 14px; border-radius: 30px; text-align: left; scroll-snap-align: start; background: linear-gradient(180deg, #fff, #f3f6fb); box-shadow: inset 0 1px 1px #fff, 0 0 0 1px rgba(150,162,186,.22), 0 12px 24px -10px rgba(40,56,92,.2); }
+.move:active { transform: scale(.98); }
+.move canvas { display: block; width: 100%; height: clamp(144px, 27vh, 250px); }
+.move b, .move small { padding: 0 18px; }
+.move b { font-size: 18px; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; }
+.move small { margin-top: 2px; font-size: 15px; color: var(--soft); }
+.move .yes { color: var(--blue); font-weight: 600; }
+#gmove { display: none; }
+#gstick.still { display: flex; align-items: center; margin-inline: 0; }
+#gstick.still #gmove { display: block; flex: 1.7; width: 0; height: clamp(170px, 29vh, 280px); }
 #gdo { display: grid; gap: 12px; }
 #ghow { font-size: 15px; color: var(--soft); text-align: center; text-wrap: balance; }
 #glast { font-weight: 600; text-align: center; }
@@ -361,7 +367,7 @@ dialog[open] { animation: up .42s var(--ease); }
   </div>
   <div id="gwork">
     <div class="bar"><h1><span id="gname"></span><small id="gsub"></small></h1><button class="round glass" id="gleave" aria-label="Go back"><svg class="i" viewBox="0 0 24 24"><path d="M14.500 6l-6 6 6 6"/></svg></button></div>
-    <div id="gstick"><svg class="fig" id="gfig" aria-hidden="true"></svg><div id="gchips" role="group" aria-label="Show one muscle"></div></div>
+    <div id="gstick"><canvas id="gmove" aria-hidden="true"></canvas><svg class="fig" id="gfig" aria-hidden="true"></svg><div id="gchips" role="group" aria-label="Show one muscle"></div></div>
     <div id="gpickbox"><div class="seg glass" id="gstages"></div><div id="glist"></div></div>
     <div id="gdo">
       <p id="ghow"></p><p id="glast"></p>
@@ -704,6 +710,275 @@ const WORK = {
     {name: 'Hams and glutes', short: 'Hams, glutes', side: 'back', box: '-130 330 260 264', m: ['ham', 'glute', 'gmed']},
     {name: 'Calves', side: 'back', box: '-100 580 200 186', m: ['calf', 'soleus']}]}
 };
+
+const sketch = (() => {
+/* Exercise drawings: a jointed figure in 3D, moving between two poses. Metres, with x ahead of the figure, y up and z to
+   its near side; the far side mirrors the near one unless a pose gives it its own value (a key ending in 2).
+   h hip, t lean of the trunk in degrees (forward +, on the back -90), lift shoulders raised, n head tilt.
+   Arms: H hand in the room, T hand from the trunk [front, up, side], U upper arm and forearm angles from straight down,
+   G the same seen from above the shoulder (0 ahead, 90 to the side) and raised by the third. P is where the elbow points.
+   Legs: F ankle in the room, L thigh and shin angles. K is where the knee points, o the foot's angle. */
+const V = {
+  add: (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  unit: a => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+};
+V.sub = (a, b) => V.add(a, b, -1);
+V.mix = (a, b, k) => V.add(a, V.sub(b, a), k);
+V.off = (a, n) => V.unit(V.add(a, n, -V.dot(a, n)));      // what is left of a at a right angle to n
+const ARM = [.29, .26], LEG = [.43, .42], RAD = Math.PI / 180;
+const swing = (a, side = 0) => V.unit([Math.sin(a * RAD), -Math.cos(a * RAD), side]);
+function bend(a, b, [l1, l2], pole) {
+  const d = V.sub(b, a), n = V.unit(d), D = Math.max(Math.abs(l1 - l2) + .02, Math.min(Math.hypot(...d), l1 + l2 - .002));
+  const c = Math.min(1, (l1 * l1 + D * D - l2 * l2) / (2 * l1 * D)), out = V.off(pole, n);
+  return [V.add(V.add(a, n, l1 * c), out, l1 * Math.sqrt(1 - c * c)), V.add(a, n, D)];
+}
+function joints(p) {
+  const t = p.t * RAD, u = [Math.sin(t), Math.cos(t), 0], f = [Math.cos(t), -Math.sin(t), 0], hip = [...p.h, 0], J = {u, f, hip, s: []};
+  for (const [i, z] of [1, -1].entries()) {
+    const get = (...keys) => { for (const k of keys) if (!i || !keys.some(q => p[q + 2])) { if (p[k]) return [k, p[k]]; } else if (p[k + 2]) return [k, p[k + 2]]; return []; };
+    const flip = a => [a[0], a[1], a[2] * z], own = k => p[i && p[k + 2] ? k + 2 : k], room = (a, b, c) => V.add(V.add([f[0] * a, f[1] * a, 0], u, b), [0, 0, z], c);
+    const S = V.add(V.add(hip, u, .46 + (p.lift || 0)), [0, 0, z], .185), Q = V.add(hip, [0, 0, z], .095);
+    const [how, a] = get('H', 'T', 'U', 'G'); let E, W, pole;
+    if (how === 'H' || how === 'T') {
+      pole = flip(own('P') || [-1, -.3, .3]);
+      [E, W] = bend(S, how === 'H' ? flip(a) : V.add(hip, room(...a)), ARM, pole);
+    } else if (how === 'U') {
+      const A = swing(a[0], (a[2] || 0) * z), B = swing(a[1], (a[3] ?? a[2] ?? 0) * z); E = V.add(S, A, ARM[0]); W = V.add(E, B, ARM[1]);
+      pole = [-Math.cos(a[0] * RAD), -Math.sin(a[0] * RAD), 0];
+    } else {
+      const dir = w => { const e = (a[2] || 0) * RAD; return V.unit(room(Math.cos(w * RAD) * Math.cos(e), Math.sin(e), Math.sin(w * RAD) * Math.cos(e))); };
+      E = V.add(S, dir(a[0]), ARM[0]); W = V.add(E, dir(a[1]), ARM[1]); pole = room(-Math.sin(a[0] * RAD), 0, Math.cos(a[0] * RAD));
+    }
+    const [lower, l] = get('F', 'L'); let N, A, front, sole;
+    if (lower === 'F') { front = flip(own('K') || [1, .1, .18]); [N, A] = bend(Q, flip(l), LEG, front); }
+    else { const a = swing(l[0], (l[2] || 0) * z), b = swing(l[1], (l[3] ?? 0) * z); N = V.add(Q, a, LEG[0]); A = V.add(N, b, LEG[1]); front = [Math.cos(l[0] * RAD), Math.sin(l[0] * RAD), 0]; sole = l[1] - 12; }
+    const o = (own('o') ?? sole ?? 0) * RAD, out = lower === 'F' && own('o') === undefined ? front[2] * .7 : 0;
+    const toe = V.add(A, V.unit([Math.cos(o), Math.sin(o), out]), .17);
+    J.s.push({z, S, E, W, pole, Q, N, A, toe, front, side: [0, 0, z], grip: V.add(W, V.unit(V.sub(W, E)), .035), fore: V.unit(V.sub(W, E))});
+  }
+  J.grip = V.mix(J.s[0].grip, J.s[1].grip, .5); J.body = (a, b, c = 0) => V.add(V.add(V.add(hip, f, a), u, b), [0, 0, 1], c);
+  return J;
+}
+
+/* Everything drawn is the outline around a few balls: [x, y, z, radius] */
+const ball = (p, r) => [p[0], p[1], p[2], r];
+function person(J, role) {
+  const out = [], put = (m, pts, bias = 0) => out.push({pts, c: !m ? 'skin' : role(m), bias});
+  const B = J.body;
+  put('', [ball(B(0, .445, .12), .066), ball(B(0, .445, -.12), .066), ball(B(.03, .33, .09), .085), ball(B(.03, .33, -.09), .085), ball(B(0, .14, .065), .077), ball(B(0, .14, -.065), .077)], -.02);
+  put('', [ball(B(0, .15, .06), .078), ball(B(0, .15, -.06), .078), ball(B(-.005, 0, .075), .088), ball(B(-.005, 0, -.075), .088)], -.03);
+  put('', [ball(B(-.005, .47), .05), ball(B(.015, .58), .046)], -.01);
+  put('', [ball(J.head, .088), ball(V.add(J.head, J.face, .035), .07), ball(V.add(J.head, J.top, .035), .084)]);
+  for (const q of J.s) {
+    const b = (x, y, c) => B(x, y, c * q.z);
+    for (const [m, y, x] of [['pupper', .425, .062], ['pmid', .368, .078], ['plow', .312, .08]]) put(m, [ball(b(x, y, .035), .034), ball(b(x - .018, y + .012, .125), .034)], .01);
+    put('', [ball(b(.075, .235, .035), .032), ball(b(.07, .08, .03), .03)]);
+    put('lats', [ball(b(-.035, .345, .135), .048), ball(b(-.055, .28, .085), .045), ball(b(-.04, .15, .05), .034)]);
+    put('mid', [ball(b(-.07, .415, .04), .034), ball(b(-.068, .395, .1), .032), ball(b(-.078, .3, .035), .03)], .01);
+    put('traps', [ball(b(-.02, .545, .032), .03), ball(b(-.03, .478, .125), .034), ball(b(-.055, .455, .035), .036)], .012);
+    put('lower', [ball(b(-.06, .2, .034), .032), ball(b(-.066, .07, .036), .034)], .01);
+    put('glute', [ball(b(-.055, -.005, .07), .075), ball(b(-.035, -.055, .08), .066)], .005);
+    put('gmed', [ball(b(-.02, .075, .115), .044), ball(b(.0, .01, .14), .042)], .01);
+
+    const arm = V.unit(V.sub(q.E, q.S)), back = V.off(q.pole, arm), wide = V.unit(V.off(q.side, arm)), cross = Math.abs(V.dot(wide, back)) > .8 ? V.off([0, 1, 0], arm) : V.off(wide, back);
+    const on = (k, o, w) => V.add(V.add(V.mix(q.S, q.E, k), back, o), cross, w);
+    put('', [ball(q.S, .05), ball(q.E, .037)]);
+    put('', [ball(V.add(q.S, q.side, .006), .058), ball(on(.28, 0, .018), .036)], .004);
+    put('rdelt', [ball(V.add(V.add(q.S, J.f, -.035), q.side, -.005), .042), ball(on(.25, .02, .012), .03)], .006);
+    put('blong', [ball(on(.3, -.018, .016), .028), ball(on(.62, -.026, .014), .031), ball(on(.84, -.014, .006), .02)], .004);
+    put('bshort', [ball(on(.3, -.018, -.016), .028), ball(on(.62, -.026, -.014), .031), ball(on(.84, -.014, -.006), .02)], .004);
+    put('brach', [ball(on(.68, -.012, .026), .024), ball(on(.96, -.008, .02), .024)], .008);
+    put('tlong', [ball(on(.2, .018, -.016), .03), ball(on(.6, .024, -.014), .03)], .004);
+    put('tlat', [ball(on(.28, .018, .02), .028), ball(on(.62, .024, .018), .029)], .004);
+    put('tmed', [ball(on(.62, .03, .006), .027), ball(on(.9, .018, .004), .026)], .014);
+    put('', [ball(q.E, .036), ball(V.mix(q.E, q.W, .3), .039), ball(q.W, .024)]);
+    put('', [ball(q.W, .025), ball(q.grip, .033)], .01);
+
+    const leg = V.unit(V.sub(q.N, q.Q)), ahead = V.off(q.front, leg), outer = V.off(V.off(q.side, leg), ahead);
+    const at = (k, a, w) => V.add(V.add(V.mix(q.Q, q.N, k), ahead, a), outer, w);
+    put('', [ball(at(.05, 0, 0), .082), ball(q.N, .052)]);
+    put('rectus', [ball(at(.16, .035, 0), .042), ball(at(.55, .038, 0), .044), ball(at(.84, .022, 0), .028)], .008);
+    put('vasti', [ball(at(.2, .012, .042), .046), ball(at(.6, .02, .034), .042), ball(at(.9, .014, .024), .028)], .006);
+    put('vasti', [ball(at(.62, .024, -.03), .034), ball(at(.9, .018, -.026), .03)], .006);
+    put('adds', [ball(at(.12, .014, -.036), .046), ball(at(.6, .016, -.03), .04)], .008);
+    put('ham', [ball(at(.24, -.035, 0), .05), ball(at(.62, -.026, 0), .044), ball(at(.93, -.02, 0), .03)], .004);
+    const shin = V.unit(V.sub(q.A, q.N)), fore = V.unit(V.cross(V.cross(leg, ahead), shin));   // the knee is a hinge
+    const low = (k, a, w) => V.add(V.add(V.mix(q.N, q.A, k), fore, a), outer, w);
+    put('', [ball(q.N, .05), ball(V.mix(q.N, q.A, .35), .044), ball(q.A, .03)]);
+    put('soleus', [ball(low(.45, -.018, 0), .036), ball(low(.8, -.012, 0), .025)], .004);
+    put('calf', [ball(low(.14, -.02, .006), .038), ball(low(.34, -.03, 0), .043), ball(low(.5, -.022, 0), .03)], .006);
+    put('', [ball(V.add(q.A, V.sub(q.toe, q.A), -.18), .034), ball(V.mix(q.A, q.toe, .45), .034), ball(q.toe, .024)]);
+  }
+  return out;
+}
+
+/* Equipment. Each takes the joints and gives shapes; things too big to fit, like cable towers, carry loose: the picture is framed without them. */
+const rod = (a, b, r = .012, c = 'metal', bias = 0, loose) => ({pts: [ball(a, r), ball(b, r)], c, bias, loose});
+const disc = (p, n, r, w, c = 'plate', bias = 0) => {
+  const a = V.off(Math.abs(n[1]) > .9 ? [1, 0, 0] : [0, 1, 0], n), b = V.cross(n, a), face = k => Array.from({length: 18}, (_, i) => ball(V.add(V.add(V.add(p, n, k), a, r * Math.cos(i * 20 * RAD)), b, r * Math.sin(i * 20 * RAD)), .006));
+  return {pts: [...face(-w / 2), ...face(w / 2)], face: [...face(V.dot(n, VIEW) > 0 ? w / 2 : -w / 2)], c, bias};
+};
+let VIEW = [0, 0, 1];
+// A slab along a line in the side plane, such as a bench pad: from a to b, this wide and thick, centred on z
+const slab = (a, b, wide, thick = .05, c = 'pad', bias = -.25, z = 0) => ({pts: [a, b].flatMap(p => [-1, 1].map(k => ball([p[0], p[1], z + k * (wide / 2 - thick / 2)], thick / 2))), c, bias});
+const barbell = (r = .15, half = .56) => J => { const m = J.grip, n = [0, 0, 1], end = k => V.add(m, n, k); return [rod(end(-half), end(half), .011), ...[-1, 1].flatMap(s => [disc(end(s * (half - .1)), n, r, .035), disc(end(s * (half - .055)), n, r * .72, .03)])]; };
+const bar = (half = .3) => J => [rod(V.add(J.grip, [0, 0, 1], -half), V.add(J.grip, [0, 0, 1], half), .012)];
+const bell = (p, n, r = .05) => [rod(V.add(p, n, -.06), V.add(p, n, .06), .013), disc(V.add(p, n, -.085), n, r, .06), disc(V.add(p, n, .085), n, r, .06)];
+// Palms up or down the handle runs side to side; thumbs up it runs along with the trunk's plane
+const bells = (how = 'side', only) => J => J.s.slice(0, only || 2).flatMap(q => bell(q.grip, how === 'side' ? [0, 0, 1] : how === 'thumb' ? V.unit([-q.fore[1], q.fore[0], 0]) : V.unit([1, 0, 0])));
+const oneBell = drop => J => bell(V.add(J.grip, [0, 1, 0], drop), [0, 1, 0], .062);
+const tower = (x, top = 2.1, z = 0) => ({pts: [ball([x, 0, z], .035), ball([x, top, z], .035)], c: 'frame', bias: -.4, loose: 1});
+const cable = (from, x = from[0] + .05, how = 'bar') => J => [tower(x), {...disc(from, [0, 0, 1], .035, .03), loose: 1}, rod(from, J.grip, .005, 'wire', 0, 1),
+  ...(how === 'bar' ? bar(.28)(J) : how === 'short' ? bar(.2)(J) : J.s.map(q => rod(J.grip[1] > q.grip[1] + .01 ? J.grip : V.add(J.grip, V.unit(V.sub(from, J.grip)), .07), q.grip, .012, 'metal')))];
+const wires = y => J => J.s.flatMap(q => { const from = [-.15, y, q.z * 1.05]; return [{...tower(-.15, 2.1, q.z * 1.1)}, rod(from, q.grip, .005, 'wire', 0, 1), rod(V.add(q.grip, [0, .04, 0]), V.add(q.grip, [0, -.04, 0]), .013)]; });
+const legs = (...xs) => xs.flatMap(([x, y]) => [-.1, .1].map(z => rod([x, 0, z], [x, y, z], .016, 'frame', -.4)));
+const flat = (a = -.62, b = .32, y = .385) => () => [slab([a, y], [b, y], .27, .06), ...legs([a + .1, y], [b - .1, y])];
+// A back rest behind the trunk, and a seat
+const rest = (from = .02, to = .55, gap = .125) => J => [slab(J.body(-gap, from), J.body(-gap, to), .28, .055)];
+const seat = (y = .43, a = -.14, b = .24) => () => [slab([a, y], [b, y], .3, .06), rod([.04, 0, 0], [.04, y, 0], .03, 'frame', -.4)];
+const front = (from, to, gap = .135) => J => [slab(J.body(gap, from), J.body(gap, to), .26, .055, 'pad', 0)];
+const roller = (p, half = .2, r = .045, bias = 0) => ({pts: [ball([p[0], p[1], -half], r), ball([p[0], p[1], half], r)], c: 'pad', bias});
+const floorBox = (x, y, w = .3, wide = .5) => () => [{pts: [-1, 1].flatMap(k => [[x, .01], [x + w, .01], [x, y - .01], [x + w, y - .01]].map(([a, b]) => ball([a, b, k * wide / 2], .01))), c: 'frame', bias: -.5}];
+const sled = (gap = .06) => J => { const q = J.s[0], along = V.unit([1, 1, 0]), up = [-along[1], along[0], 0], m = V.add([(q.A[0] + q.toe[0]) / 2, (q.A[1] + q.toe[1]) / 2, 0], along, gap); return [slab(V.add(m, up, -.2), V.add(m, up, .24), .5, .05, 'plate', -.3), rod(V.add(m, along, .03), V.add(m, along, .5), .03, 'frame', -.4, 1)]; };
+const grips = pivot => J => J.s.flatMap(q => [rod(V.add(q.grip, [0, .055, 0]), V.add(q.grip, [0, -.055, 0]), .015, 'plate'), rod(V.add(q.grip, [0, .055, 0]), [pivot[0], pivot[1], q.z * pivot[2]], .014, 'frame', -.1)]);
+
+const STAND = {h: [0, .915], t: 0, F: [0, .08, .11]}, SIT = {h: [0, .545], t: 0, F: [.4, .08, .13]}, HANG = {U: [0, 4, .06]};
+const SUP = {h: [.25, .5], t: -90, F: [.52, .08, .2], K: [1, 1, .15]}, INC = {h: [0, .53], t: -58, F: [.42, .08, .17]};
+const HINGE = {h: [-.18, .84], t: 62, n: -25, F: [0, .08, .12]}, PRESS = {h: [0, .36], t: -48, n: 15, H: [.06, .3, .27], K: [-.4, 1, .2], o: 135};
+const plank = p => { const s = (.47 - .35 * p) / 1.31, c = Math.sqrt(1 - s * s); return {h: [-.95 + .85 * c, .15 + .85 * s], t: 90 - Math.asin(s) / RAD, n: -20, F: [-.95, .15, .07], K: [.2, -1, 0], o: -78, H: [.29, .03, .25], P: [-1, .4, .75]}; };
+const nordic = p => { const a = 58 * p * RAD; return {h: [.43 * Math.sin(a), .07 + .43 * Math.cos(a)], t: 58 * p + 2, F: [-.42, .08, .1], K: [.4, -1, 0], o: 185, T: [.24, .36, .1], P: [-.2, -1, .4]}; };
+const inclineBench = J => [...rest()(J), slab([-.1, .4], [.24, .42], .28, .06), ...legs([-.3, .5], [.15, .38])];
+
+// Framed from this height up, and the camera's own height in degrees
+const WAIST = {from: .62}, KNEES = {from: .52}, LOW = {tilt: -9};
+// id: [camera turn (0 from the side, 90 from the front, minus from behind), start, end (what changes), equipment, framing]
+const MOVES = {
+  'lat-pulldown': [-48, {...SIT, t: -4, H: [.1, 1.5, .36], P: [-.3, -1, .4]}, {t: -12, H: [.15, 1.06, .36]}, [seat(), cable([.12, 2, 0], .75), () => [roller([.3, .7], .2), rod([.3, .7, 0], [.62, .4, 0], .02, 'frame', -.3)]]],
+  'pull-up': [-50, {h: [-.02, 1.1], t: -2, H: [0, 2.05, .33], P: [-.2, -1, .5], L: [6, -45]}, {h: [-.1, 1.44], t: -12}, [() => [rod([0, 2.085, -.55], [0, 2.085, .55], .016)]]],
+  'chin-up': [-28, {h: [-.02, 1.1], t: -2, H: [0, 2.05, .2], P: [.5, -1, .2], L: [6, -45]}, {h: [-.13, 1.46], t: -12}, [() => [rod([0, 2.085, -.5], [0, 2.085, .5], .016)]]],
+  'close-pulldown': [-30, {...SIT, t: -8, H: [.12, 1.52, .05], P: [.3, -1, .4]}, {t: -18, H: [.13, 1, .05], P: [-.5, -1, .4]}, [seat(), cable([.2, 2, 0], .75, 'v'), () => [roller([.3, .7], .2), rod([.3, .7, 0], [.62, .4, 0], .02, 'frame', -.3)]]],
+  'straight-arm-pulldown': [-35, {...STAND, h: [-.08, .9], t: 18, n: -12, U: [122, 128, .02]}, {t: 10, U: [6, 20, .02]}, [cable([.72, 1.95, 0], .8)], KNEES],
+  'db-row': [-22, {h: [0, .85], t: 76, n: -25, H: [.5, .42, .2], P: [-.3, 1, .1], T2: [.47, .48, .19], P2: [-1, 0, 0], F: [-.06, .08, .17], L2: [8, -88]}, {H: [.2, .84, .21]}, [() => [slab([-.45, .385], [.75, .385], .28, .06, 'pad', -.25, -.13), rod([-.35, 0, -.13], [-.35, .37, -.13], .02, 'frame', -.4), rod([.65, 0, -.13], [.65, .37, -.13], .02, 'frame', -.4)], bells('room', 1)]],
+  'cable-row': [-38, {h: [0, .48], t: 14, n: -8, H: [.6, .84, .05], P: [-1, -.5, .35], F: [.74, .36, .1], K: [.2, 1, .1], o: 75}, {t: -6, H: [.2, .74, .06]}, [seat(.365, -.18, .2), cable([1.15, .72, 0], 1.2, 'v'), () => [slab([.8, .22], [.86, .56], .4, .04, 'plate')]]],
+  'barbell-row': [-35, {...HINGE, H: [.28, .5, .26], P: [-.7, .7, .6]}, {t: 58, H: [.08, .84, .26]}, [barbell()]],
+  'chest-row': [-32, {h: [-.14, .72], t: 42, n: -12, F: [-.3, .08, .15], H: [.42, .6, .2], P: [-.6, .5, .8]}, {H: [.1, .92, .27]}, [front(.08, .42), () => [rod([.16, 0, 0], [.16, .76, 0], .025, 'frame', -.1), rod([.16, .1, 0], [.5, .1, 0], .02, 'frame', -.1), rod([.5, .1, -.2], [.5, .1, .2], .02, 'frame', -.1)], grips([.5, .1, .2])]],
+  'tbar-row': [-35, {...HINGE, t: 56, H: [.3, .52, .05], P: [-1, .5, .4]}, {t: 50, H: [.18, .84, .05]}, [J => { const from = [-.8, .04, 0], n = V.unit(V.sub(J.grip, from)), m = V.add(J.grip, n, .2); return [rod(from, V.add(m, n, .08), .014, 'metal', -.1), disc(m, n, .16, .05), rod(V.add(J.grip, [0, 0, .09]), V.add(J.grip, [0, 0, -.09]), .014)]; }]],
+  'db-shrug': [-40, {...STAND, ...HANG, lift: -.012}, {lift: .065}, [bells('room')], KNEES],
+  'barbell-shrug': [-38, {...STAND, U: [14, 16, .07], lift: -.012}, {lift: .065}, [barbell()], KNEES],
+  'face-pull': [-42, {...STAND, h: [-.08, .91], t: -4, F: [.06, .08, .11], F2: [-.16, .08, .11], H: [.42, 1.46, .05], P: [-.2, 0, 1]}, {t: -7, H: [.12, 1.52, .2]}, [cable([.95, 1.5, 0], 1, 'v')], KNEES],
+  'reverse-pec-deck': [-50, {...SIT, t: 6, G: [8, 2, 0]}, {G: [88, 78, 0]}, [seat(), front(.16, .44), () => [rod([.3, 0, 0], [.26, .9, 0], .028, 'frame', -.1)], J => J.s.map(q => rod(V.add(q.grip, [0, .06, 0]), V.add(q.grip, [0, -.06, 0]), .015, 'plate'))]],
+  'reverse-fly': [-40, {...HINGE, t: 70, G: [4, -2, 0]}, {G: [86, 76, 0]}, [bells('room')]],
+  'deadlift': [-30, {h: [-.24, .5], t: 54, n: -30, F: [0, .08, .1], K: [1, 0, .3], H: [.1, .2, .24], P: [-1, 0, .2]}, {h: [0, .915], t: -3, n: 0, H: [.13, .82, .24]}, [barbell(.19)]],
+  'back-extension': [-28, {h: [0, .8], t: 118, n: 0, L: [-44, -44], o: -20, T: [.15, .36, -.06], P: [.1, -1, .8]}, {t: 46}, [() => [slab([.0, .62], [-.16, .44], .32, .08, 'pad', .0), rod([-.02, .0, 0], [-.05, .52, 0], .025, 'frame', -.3), roller([-.63, .3], .2, .04), rod([-.55, .02, 0], [.25, .02, 0], .02, 'frame', -.4), rod([-.63, .28, 0], [-.5, .02, 0], .018, 'frame', -.3)]]],
+  'rack-pull': [-30, {h: [-.22, .8], t: 46, n: -25, F: [0, .08, .1], H: [.12, .55, .24], P: [-1, 0, .2]}, {h: [0, .915], t: -3, n: 0, H: [.13, .82, .24]}, [barbell(.19), () => [-1, 1].flatMap(k => [rod([.12, 0, k * .36], [.12, .5, k * .36], .018, 'frame', -.1), rod([.02, .5, k * .36], [.24, .5, k * .36], .018, 'frame', -.1)])]],
+
+  'incline-curl': [32, {...INC, t: -38, n: 12, U: [-4, 6, .08]}, {U: [2, 138, .06]}, [inclineBench, bells()]],
+  'bayesian-curl': [18, {...STAND, t: 6, F: [.16, .08, .1], F2: [-.16, .08, .1], U: [-34, -22, .03], U2: [2, 12, .1]}, {U: [-22, 112, .03]}, [J => [tower(-.95), disc([-.9, .2, 0], [0, 0, 1], .035, .03), rod([-.9, .2, 0], J.s[0].grip, .005, 'wire'), rod(V.add(J.s[0].grip, [0, 0, .05]), V.add(J.s[0].grip, [0, 0, -.05]), .014)]], KNEES],
+  'drag-curl': [40, {...STAND, H: [.15, .83, .21], P: [-1, 0, .15]}, {H: [.15, 1.17, .21]}, [barbell(.12)], WAIST],
+  'preacher-curl': [30, {...SIT, h: [-.05, .55], t: 14, n: 6, U: [48, 52, -.05]}, {U: [48, 158, -.05]}, [seat(), J => [slab(V.add(V.mix(J.s[0].S, J.s[0].E, .35), [-.02, -.09, -J.s[0].S[2]]), V.add(J.s[0].E, [.05, -.1, -J.s[0].E[2]]), .46, .06, 'pad', -.1), rod([.26, 0, 0], [.22, .74, 0], .025, 'frame', -.2)], barbell(.085, .4)]],
+  'concentration-curl': [42, {h: [0, .5], t: 36, n: 10, F: [.36, .08, .3], K: [1, 0, .5], U: [14, 12, -.22, 0], T2: [.2, .06, .17], P2: [0, 0, 1]}, {U: [14, 132, -.22, .1]}, [() => [slab([-.2, .375], [.16, .375], .6, .06), ...legs([-.1, .36], [.08, .36])], bells('side', 1)]],
+  'spider-curl': [24, {h: [-.24, .64], t: 48, n: -5, F: [-.52, .08, .13], o: -20, U: [0, 6, .02]}, {U: [6, 128, .02]}, [front(.05, .44), () => [rod([-.05, 0, 0], [.07, .7, 0], .025, 'frame', -.2), rod([-.3, .015, 0], [.3, .015, 0], .02, 'frame', -.4)], bells()]],
+  'barbell-curl': [40, {...STAND, U: [3, 12, .04]}, {U: [10, 142, .04]}, [barbell(.12)], WAIST],
+  'hammer-curl': [40, {...STAND, U: [0, 6, .07]}, {U: [6, 136, .05]}, [bells('thumb')], WAIST],
+  'rope-hammer-curl': [40, {...STAND, h: [-.06, .915], U: [2, 22, -.1, -.3]}, {U: [8, 134, -.1, -.3]}, [cable([.72, .16, 0], .8, 'rope')], WAIST],
+  'reverse-curl': [40, {...STAND, U: [2, 12, .02]}, {U: [8, 126, .02]}, [bar(.34), barbell(.085, .42)], WAIST],
+
+  'incline-bench': [34, {...INC, H: [-.3, 1.26, .25], P: [.2, -1, .8]}, {H: [-.24, .92, .27]}, [inclineBench, barbell()]],
+  'incline-db-press': [34, {...INC, H: [-.3, 1.24, .14], P: [.2, -1, .9]}, {H: [-.26, .9, .34]}, [inclineBench, bells()]],
+  'low-high-fly': [52, {...STAND, t: 4, F: [.12, .08, .1], F2: [-.16, .08, .1], G: [68, 54, -48]}, {G: [14, -22, 14]}, [wires(.15)], KNEES],
+  'bench': [32, {...SUP, H: [-.18, 1.01, .25], P: [.3, -1, .9]}, {H: [-.1, .66, .27]}, [flat(), barbell()]],
+  'db-bench': [32, {...SUP, H: [-.18, 1, .13], P: [.3, -1, .9]}, {H: [-.12, .68, .35]}, [flat(), bells()]],
+  'chest-press': [34, {...SIT, t: -8, H: [.14, .94, .25], P: [-.6, -.3, 1]}, {H: [.42, .96, .2]}, [seat(), rest(), grips([.05, 1.55, .3]), () => [rod([.05, 1.55, -.3], [.05, 1.55, .3], .02, 'frame', -.2), rod([.05, 1.55, 0], [-.3, 1.4, 0], .025, 'frame', -.4), rod([-.3, 1.4, 0], [-.3, 0, 0], .03, 'frame', -.5)]]],
+  'pec-deck': [48, {...SIT, t: -6, G: [84, 72, -4]}, {G: [10, -8, -4]}, [seat(), rest(), J => J.s.map(q => rod(V.add(q.grip, [0, .07, 0]), V.add(q.grip, [0, -.07, 0]), .017, 'plate'))]],
+  'cable-fly': [52, {...STAND, t: 5, F: [.12, .08, .1], F2: [-.16, .08, .1], G: [82, 66, -6]}, {G: [12, -18, -10]}, [wires(1.3)], KNEES],
+  'push-up': [38, plank, {}, [], LOW],
+  'dip': [30, {h: [-.14, 1.08], t: 16, n: -8, H: [.02, 1, .27], P: [-1, .1, .6], L: [18, -62]}, {h: [-.22, .8], t: 34}, [() => [-1, 1].flatMap(k => [rod([-.3, .965, k * .27], [.32, .965, k * .27], .018), rod([.3, 0, k * .27], [.3, .96, k * .27], .018, 'frame', -.1)])]],
+  'decline-bench': [30, {h: [.22, .66], t: -112, H: [-.12, .97, .25], P: [.3, -1, .9], F: [.62, .42, .11], K: [.4, 1, 0], o: 20}, {H: [-.02, .68, .27]}, [J => [...rest(-.05, .62)(J), ...legs([-.3, .32], [.2, .5]), roller([.56, .5], .18, .04), rod([.3, .5, 0], [.56, .5, 0], .02, 'frame', -.3)], barbell()]],
+  'high-low-fly': [52, {...STAND, t: 10, F: [.12, .08, .1], F2: [-.16, .08, .1], G: [74, 60, 34]}, {G: [14, -20, -48]}, [wires(1.95)], KNEES],
+
+  'overhead-extension': [28, {...STAND, t: 14, n: 4, F: [.18, .08, .1], F2: [-.18, .08, .1], U: [158, 282, -.16, -.1]}, {U: [160, 158, -.16, -.1]}, [cable([-.9, 1, 0], -.95, 'rope')], WAIST],
+  'db-overhead-extension': [30, {...SIT, t: -4, H: [-.24, 1.22, .04], P: [.7, 1, .35]}, {H: [-.03, 1.52, .04]}, [seat(), rest(.02, .36), oneBell(-.06)]],
+  'skull-crusher': [30, {...SUP, U: [194, 192, -.05]}, {U: [194, 306, -.05]}, [flat(), barbell(.085, .4)]],
+  'rope-pushdown': [-24, {...STAND, t: 9, U: [4, 112, -.06, -.3]}, {U: [0, 8, -.02, .05]}, [cable([.5, 1.95, 0], .6, 'rope')], WAIST],
+  'bar-pushdown': [-24, {...STAND, t: 9, U: [4, 112, -.02]}, {U: [0, 10, -.02]}, [cable([.5, 1.95, 0], .6, 'short')], WAIST],
+  'bench-dip': [30, {h: [-.04, 1.08], t: 2, H: [-.02, 1, .25], P: [-1, 0, .1], L: [8, -60]}, {h: [.03, .8], t: 6}, [() => [-1, 1].flatMap(k => [rod([-.3, .965, k * .25], [.32, .965, k * .25], .018), rod([.3, 0, k * .25], [.3, .96, k * .25], .018, 'frame', -.1)])]],
+  'reverse-pushdown': [-46, {...STAND, t: 6, U: [6, 118, .02]}, {U: [0, 14, .02]}, [cable([.5, 1.95, 0], .6, 'short')], WAIST],
+  'close-bench': [32, {...SUP, H: [-.18, 1.02, .15], P: [.8, -1, .35]}, {H: [-.06, .67, .15]}, [flat(), barbell()]],
+
+  'squat': [38, {...STAND, t: 4, F: [0, .08, .15], K: [1, 0, .35], T: [-.1, .47, .32], P: [-.5, -1, 0]}, {h: [-.27, .46], t: 38, n: -18}, [barbell(.17)]],
+  'leg-press': [28, {...PRESS, F: [.58, .94, .12]}, {F: [.3, .66, .12]}, [J => [...rest(-.04, .58)(J), slab([-.1, .24], [.14, .28], .32, .06)], sled()]],
+  'hack-squat': [30, {h: [-.06, 1.02], t: -26, n: 10, F: [.36, .28, .13], K: [.6, .6, .2], o: 26, T: [.12, .44, .2], P: [0, -1, .2]}, {h: [.13, .63]}, [rest(-.05, .5), () => [slab([.3, .17], [.66, .35], .5, .04, 'plate'), rod([.3, .15, -.16], [-.5, 1.65, -.16], .018, 'frame', -.5, 1), rod([.3, .15, .16], [-.5, 1.65, .16], .018, 'frame', -.5, 1)], J => J.s.map(q => ({pts: [ball(V.add(q.S, J.u, .1), .035), ball(V.add(V.add(q.S, J.u, .09), J.f, .1), .03)], c: 'pad', bias: .05}))]],
+  'split-squat': [34, {h: [-.02, .87], t: 8, F: [.24, .08, .09], F2: [-.6, .52, .09], K2: [.5, -1, 0], o2: 205, ...HANG}, {h: [-.08, .56], t: 20, n: -8}, [() => [slab([-.85, .43], [-.55, .43], .55, .07), ...legs([-.8, .4], [-.6, .4])], bells('room')]],
+  'goblet-squat': [40, {...STAND, F: [0, .08, .17], K: [1, 0, .45], T: [.19, .33, .035], P: [0, -1, .35]}, {h: [-.22, .43], t: 22, n: -8}, [oneBell(-.04)]],
+  'lunge': [32, {...STAND, F2: [0, .08, .09], F: [0, .08, .09], ...HANG}, {h: [.34, .53], t: 4, F: [.7, .08, .09], F2: [-.06, .17, .09], o: 0, o2: -62}, [bells('room')]],
+  'leg-extension': [32, {h: [0, .62], t: -14, L: [86, 2], H: [.02, .54, .23], P: [-1, 0, .3]}, {L: [88, 82]}, [seat(.5, -.12, .36), rest(), J => { const q = J.s[0], p = V.add(V.mix(q.N, q.A, .88), V.off([1, .4, 0], V.unit(V.sub(q.A, q.N))), .07); return [roller(p, .19), rod([q.N[0], q.N[1], .21], [p[0], p[1], .21], .016, 'frame', .05)]; }]],
+  'sissy-squat': [26, p => { const a = (4 + 50 * p) * RAD, kx = .42 * Math.sin(a), ky = .16 + .42 * Math.cos(a), b = (4 + 34 * p) * RAD; return {h: [kx - .43 * Math.sin(b), ky + .43 * Math.cos(b)], t: -4 - 34 * p, n: 20 * p, F: [0, .16, .1], o: -42, H: [.38, 1.05, .19], P: [-.3, -1, .2], T2: [.16, .36, -.02], P2: [0, -1, .6]}; }, {}, [() => [rod([.42, 0, .19], [.42, 1.5, .19], .02, 'frame', -.1)]]],
+  'adduction': [58, {...SIT, F: null, t: -12, L: [84, 6, .95, .1], H: [-.02, .5, .24], P: [-1, 0, .3]}, {L: [84, 6, .06, .02]}, [seat(), rest(), J => J.s.map(q => ({pts: [ball(V.add(V.mix(q.Q, q.N, .92), [0, .02, -q.z], .08), .032), ball(V.add(q.N, [0, .02, -q.z], .08), .032)], c: 'pad', bias: .02}))], {tilt: 26}],
+  'sumo-squat': [62, {h: [0, .85], t: 4, F: [0, .08, .38], K: [.5, 0, 1], H: [.1, .78, .04], P: [-.5, 0, 1]}, {h: [-.1, .5], t: 14, n: -8, H: [.1, .42, .04]}, [oneBell(-.1)]],
+
+  'rdl': [-28, {...STAND, K: [1, 0, .1], H: [.13, .82, .22], P: [-1, 0, .2]}, {h: [-.25, .85], t: 72, n: -30, H: [.12, .46, .22]}, [barbell()]],
+  'lying-curl': [-24, {h: [.08, .6], t: 91, n: -12, L: [-88, -90], H: [.66, .4, .2], P: [0, -.2, 1]}, {L: [-88, -196]}, [() => [slab([-.22, .465], [.72, .465], .32, .07), ...legs([-.1, .44], [.6, .44])], J => { const q = J.s[0], p = V.add(V.mix(q.N, q.A, .9), V.off([0, 1, 0].map((v, i) => v + (i ? 0 : .6)), V.unit(V.sub(q.A, q.N))), .065); return [roller(p, .18, .042)]; }]],
+  'seated-curl': [-14, {h: [0, .62], t: -10, L: [84, 74], H: [.16, .74, .2], P: [-1, 0, .4]}, {L: [84, -24]}, [seat(.5, -.12, .12), rest(), J => { const q = J.s[0], n = V.unit(V.sub(q.A, q.N)), p = V.add(V.mix(q.N, q.A, .9), [n[1], -n[0], 0], .07); return [roller(p, .18, .042), roller([.33, .76], .2, .045)]; }], LOW],
+  'nordic-curl': [-22, nordic, {}, [() => [slab([-.12, .0], [.2, .0], .4, .04, 'pad', -.5), roller([-.4, .16], .22, .045)]]],
+  'hip-thrust': [44, {h: [.03, .26], t: -64, n: 22, F: [.44, .08, .15], K: [.4, 1, .15], T: [.15, .03, .27], P: [-.5, 0, 1]}, {h: [.04, .49], t: -91, n: 30}, [() => [slab([-.66, .34], [-.38, .34], .7, .09), ...legs([-.6, .3], [-.44, .3])], barbell(.13)], {tilt: 2}],
+  'kickback': [-24, {h: [-.02, .9], t: 22, n: -10, L: [8, 0], F2: [0, .08, .095], H: [.5, 1.08, .14], P: [-.3, -1, .3]}, {L: [-40, -46]}, [J => [tower(.62), disc([.56, .14, .095], [0, 0, 1], .035, .03), rod([.56, .14, .095], J.s[0].A, .005, 'wire', .1), rod(V.add(J.s[0].A, [-.03, .03, 0]), V.add(J.s[0].A, [.03, .03, 0]), .03, 'plate', .03)]]],
+  'reverse-lunge': [-26, {...STAND, F: [0, .08, .09], F2: [0, .08, .09], ...HANG}, {h: [-.27, .54], t: 18, n: -8, F2: [-.72, .17, .09], o2: -62}, [bells('room')]],
+  'abduction': [52, {...SIT, F: null, t: 8, L: [84, 6, .06, .02], H: [.1, .5, .25], P: [-1, 0, .3]}, {L: [84, 6, .85, .1]}, [seat(), J => J.s.map(q => ({pts: [ball(V.add(V.mix(q.Q, q.N, .74), [0, .02, q.z], .1), .032), ball(V.add(q.N, [0, .02, q.z], .09), .032)], c: 'pad', bias: .05}))]],
+  'side-kick': [-68, {...STAND, F: null, L: [0, 0, 0], F2: [0, .08, .095], T: [.03, .05, .17], P: [-.3, 0, 1], H2: [.12, 1.1, .5], P2: [-.3, -1, 0]}, {L: [-4, -4, .75, .75]}, [J => [tower(.12, 2.1, -.56), rod([.12, .14, -.5], J.s[0].A, .005, 'wire', -.2), rod(V.add(J.s[0].A, [0, .03, -.03]), V.add(J.s[0].A, [0, .03, .03]), .034, 'plate', .03)]]],
+
+  'standing-calf': [-32, {h: [0, .99], t: 0, F: [0, .14, .1], o: 18, T: [.1, .44, .25], P: [-.3, -1, .2]}, {h: [0, 1.12], F: [.03, .275, .1], o: -38}, [floorBox(.1, .17), J => J.s.map(q => ({pts: [ball(V.add(q.S, [-.05, .1, 0]), .034), ball(V.add(q.S, [.1, .1, 0]), .034)], c: 'pad', bias: .05})), J => J.s.map(q => rod(V.add(q.S, [.1, .12, 0]), [.5, q.S[1] + .05, q.S[2]], .016, 'frame', -.1))]],
+  'press-calf': [-14, {...PRESS, F: [.57, .93, .12], o: 158}, {o: 104}, [J => [...rest(-.04, .58)(J), slab([-.1, .24], [.14, .28], .32, .06)], J => { const t = J.s[0].toe, a = V.unit([1, 1, 0]), up = [-a[1], a[0], 0], m = V.add([t[0], t[1], 0], a, .05); return [slab(V.add(m, up, -.06), V.add(m, up, .36), .5, .05, 'plate', -.3), rod(V.add(m, a, .03), V.add(m, a, .5), .03, 'frame', -.4, 1)]; }]],
+  'seated-calf': [-34, {h: [0, .52], t: 2, F: [.4, .14, .11], K: [.2, 1, 0], o: 18, H: [.42, .68, .12], P: [-.3, -.6, .6]}, {F: [.42, .265, .11], o: -38, H: [.42, .78, .12]}, [seat(.4, -.16, .16), floorBox(.5, .17, .26, .44), J => { const k = J.s[0].N, p = [k[0] - .05, k[1] + .09]; return [roller(p, .22, .045, .03), rod([p[0], p[1], 0], [.95, p[1] - .12, 0], .018, 'frame', -.05), disc([.8, p[1] - .09, .08], [0, 0, 1], .13, .05, 'plate', -.05)]; }], {tilt: 6}],
+  'db-seated-calf': [-34, {h: [0, .52], t: 4, F: [.4, .14, .13], K: [.2, 1, 0], o: 18, H: [.36, .66, .13], P: [-.3, -.6, .6]}, {F: [.42, .265, .13], o: -38, H: [.36, .76, .13]}, [() => [slab([-.3, .395], [.16, .395], .4, .07), ...legs([-.2, .37], [.06, .37])], floorBox(.5, .17, .26, .5), J => J.s.flatMap(q => bell(V.add(q.N, [-.08, .1, 0]), [1, 0, 0], .05))], {tilt: 6}]
+};
+
+const INK = {skin: ['#e6eaf1', '#c3cbd8'], off: ['#dbe1ea', '#b7c0cf'], help: ['#cfe4ff', '#9cc6ff'], on: ['#5aa9ff', '#0a5cf0'], metal: ['#a9b2c1', '#79849a'], plate: ['#7d879a', '#4d576a'], pad: ['#8e98aa', '#626d81'], frame: ['#d3d9e3', '#b5becc'], wire: ['#9aa4b5', '#9aa4b5']};
+const CIRCLE = Array.from({length: 20}, (_, i) => [Math.cos(i * 18 * RAD), Math.sin(i * 18 * RAD)]);
+const blend = (a, b, k) => typeof a === 'number' ? a + ((b ?? a) - a) * k : Array.isArray(a) ? a.map((v, i) => v + ((b?.[i] ?? v) - v) * k) : a;
+function pose(id, k) {
+  const [, a, b] = MOVES[id], p = typeof a === 'function' ? a(k) : Object.fromEntries(Object.keys({...a, ...b}).map(q => [q, blend(a[q] ?? (q.endsWith('2') ? undefined : 0) ?? b[q], b[q], k)]));
+  const J = joints(p), t = (p.t * .75 + (p.n || 0)) * RAD;
+  J.top = [Math.sin(t), Math.cos(t), 0]; J.face = [Math.cos(t), -Math.sin(t), 0]; J.head = V.add(V.add(J.body(.01, .55 + (p.lift || 0) * .2), J.top, .125), J.face, .02);
+  return J;
+}
+// The shapes of one moment, as seen: flat points, far ones first
+function scene(id, k) {
+  const ex = EX[id], turn = MOVES[id][0] * RAD, tilt = (MOVES[id][4]?.tilt ?? 11) * RAD, [s, c, st, ct] = [Math.sin(turn), Math.cos(turn), Math.sin(tilt), Math.cos(tilt)];
+  VIEW = [s * ct, st, c * ct];
+  const J = pose(id, k), role = m => ex.main.includes(m) ? 'on' : ex.help.includes(m) ? 'help' : 'off';
+  const see = ([x, y, z, r]) => { const d = z * c + x * s; return [x * c - z * s, -(y * ct - d * st), r, d * ct + y * st]; };
+  return [...person(J, role), ...MOVES[id][3].flatMap(f => f(J))].map(q => { const pts = q.pts.map(see); return {...q, pts, face: q.face?.map(see), deep: pts.reduce((a, p) => a + p[3], 0) / pts.length + (q.bias || 0)}; }).sort((a, b) => a.deep - b.deep);
+}
+function outline(pts) {
+  const all = pts.flatMap(([x, y, r]) => CIRCLE.map(([a, b]) => [x + a * r, y + b * r])).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const half = list => { const h = []; for (const p of list) { while (h.length > 1 && (h.at(-1)[0] - h.at(-2)[0]) * (p[1] - h.at(-2)[1]) - (h.at(-1)[1] - h.at(-2)[1]) * (p[0] - h.at(-2)[0]) <= 0) h.pop(); h.push(p); } h.pop(); return h; };
+  return [...half(all), ...half(all.reverse())];
+}
+const frames = {};
+// The space the whole movement takes, so the drawing stays put while it moves
+function frameOf(id) {
+  const cut = -(MOVES[id][4]?.from ?? -9);
+  return frames[id] ??= [0, .5, 1].flatMap(k => scene(id, k)).filter(q => !q.loose).flatMap(q => q.pts).filter(p => p[1] < cut).reduce((b, [x, y, r]) => [Math.min(b[0], x - r), Math.min(b[1], y - r), Math.max(b[2], x + r), Math.max(b[3], Math.min(cut, y + r))], [9, 9, -9, -9]);
+}
+function sketch(cv, id, k) {
+  const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(3, devicePixelRatio || 1); if (!w) return;
+  if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+  const g = cv.getContext('2d'), [x0, y0, x1, y1] = frameOf(id), z = Math.min((w - 28) / (x1 - x0), (h - 26) / (y1 - y0), h / 1.15), fx = w / 2 - (x0 + x1) / 2 * z, crop = MOVES[id][4]?.from, fy = crop ? h - 2 - y1 * z : h / 2 - (y0 + y1) / 2 * z;
+  g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+  const ground = Math.max(y1, 0) * z + fy; if (!MOVES[id][4]?.from) { g.save(); g.translate(w / 2, Math.min(h - 8, ground - 4)); g.scale(1, .1); const sh = g.createRadialGradient(0, 0, 0, 0, 0, w * .4); sh.addColorStop(0, 'rgba(40,56,92,.2)'); sh.addColorStop(1, 'rgba(40,56,92,0)'); g.fillStyle = sh; g.fillRect(-w / 2, -w / 2, w, w); g.restore(); }
+  g.lineJoin = 'round';
+  for (const q of scene(id, k)) for (const [pts, top] of q.face ? [[q.pts], [q.face, 1]] : [[q.pts]]) {
+    const o = outline(pts).map(([x, y]) => [x * z + fx, y * z + fy]), xs = o.map(p => p[0]), ys = o.map(p => p[1]);
+    const l = g.createLinearGradient(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)), [a, b] = INK[q.c]; l.addColorStop(0, a); l.addColorStop(1, b);
+    g.beginPath(); o.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.fillStyle = l; g.fill();
+    if (q.c !== 'wire') { g.strokeStyle = top ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.85)'; g.lineWidth = Math.max(.6, z * .0055); g.stroke(); }
+  }
+  if (crop) { const f = g.createLinearGradient(0, h - 46, 0, h); f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, '#000'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = f; g.fillRect(0, h - 46, w, 46); g.globalCompositeOperation = 'source-over'; }
+}
+return sketch;
+})();
 
 /* The orb: liquid rises to the share of the day's calories, and the ring around it is a 24-hour clock */
 const at = (m, r) => { const a = (m / 1440 * 360 + 90) * Math.PI / 180; return [180 + r * Math.cos(a), 180 + r * Math.sin(a)].map(n => n.toFixed(1)); };
@@ -1064,7 +1339,7 @@ const setText = l => { const w = setsOf(l); return l.sets === 1 ? '1 set' : w.ev
 const spark = v => { const top = Math.max(...v), low = Math.min(...v) * .75; return `<span class="spark">${v.map(x => `<i style="height:${top > low ? 18 + (x - low) / (top - low) * 82 : 60}%"></i>`).join('')}</span>`; };
 const liftRow = l => `<div><dt><b>${esc(EX[l.ex].name)}</b>${esc(setText(l))}</dt><dd>${esc(lb(l.weight, EX[l.ex]))}<small>${plural(l.reps, 'rep')}</small></dd></div>`;
 const tick = '<svg class="i" viewBox="0 0 24 24"><path d="M5.500 12.500l4.500 4.500 8.500-10"/></svg>';
-let gpick = null, gonly = null, gshown = 8, wopen = null;
+let gpick = null, gonly = null, listed = '', gmoving = 0, gshown = 8, wopen = null;
 
 function paint(svg, side, box, o) {
   const key = side + box;
@@ -1095,6 +1370,7 @@ function drawGym() {
     const ex = EX[g.ex], now = mine.find(l => l.ex === g.ex), old = before(g.ex, {session: g.session, at: now?.at ?? g.at}), d = draftLift();
     $('gname').textContent = ex.name; $('gsub').textContent = ex.main.map(m => MUSCLE[m]).join(' and ');
     paint($('gfig'), s.side, s.box, {on: ex.main, help: ex.help, done});
+    $('gmove').dataset.move = g.ex; animate();
     $('ghow').textContent = ex.how;
     $('glast').textContent = old ? `Last time: ${lb(old.weight, ex)} for ${plural(old.reps, 'rep')}, ${ago(old.at.slice(0, 10))}` : 'First time logging this one';
     $('gwlabel').textContent = {d: 'Each hand, lb', w: 'Added lb'}[ex.kind] ?? 'Final weight'; $('gw').classList.toggle('long', $('gw').value.length > 3);
@@ -1106,17 +1382,47 @@ function drawGym() {
   }
   $('gname').textContent = s.name; $('gsub').textContent = w.name;
   $('gstages').innerHTML = w.stages.map((x, i) => `<button data-i="${i}" aria-pressed="${i === g.stage}">${x.m.every(m => done.has(m)) ? tick : ''}${x.short ?? x.name}</button>`).join('');
-  const p = EX[gpick]; if (gonly && !s.m.includes(gonly)) gonly = null;
-  paint($('gfig'), s.side, s.box, {on: p ? p.main : gonly ? [gonly] : [], help: p?.help, done});
+  if (gonly && !s.m.includes(gonly)) gonly = null;
   $('gchips').innerHTML = s.m.map(m => `<button data-m="${m}" class="${done.has(m) ? 'done' : ''}" aria-pressed="${gonly === m}">${done.has(m) ? tick : ''}${MUSCLE[m]}</button>`).join('');
   // Muscles still to do come first; finished ones drop to the bottom
   const order = [...s.m].sort((a, b) => done.has(a) - done.has(b));
-  $('glist').innerHTML = order.filter(m => !gonly || m === gonly).map(m => `<h2>${MUSCLE[m]}${done.has(m) ? `<span>${tick}Done</span>` : ''}</h2>` + Object.values(EX).filter(e => gonly ? e.main.includes(m) : e.main[0] === m).map(e => {
-    const now = mine.find(l => l.ex === e.id), old = now ?? before(e.id, {session: g.session, at: g.at}), open = e.id === gpick;
-    return `<div class="ex${open ? ' open' : ''}"><button class="row" data-ex="${e.id}" aria-expanded="${open}"><span class="n">${esc(e.name)}</span><span class="v${now ? ' yes' : ''}">${old ? `${now ? tick : ''}${esc(lb(old.weight, e))}<small>${now ? plural(old.reps, 'rep') : `${plural(old.reps, 'rep')} last time`}</small>` : ''}</span></button>${open ? `<p>${esc(e.how)}</p><button class="wide glass blue" data-go="${e.id}">${now ? 'Change it' : 'Do this one'}</button>` : ''}</div>`;
-  }).join('')).join('');
+  const html = order.filter(m => !gonly || m === gonly).map(m => `<h2>${MUSCLE[m]}${done.has(m) ? `<span>${tick}Done</span>` : ''}</h2><div class="rail" data-m="${m}">` + Object.values(EX).filter(e => gonly ? e.main.includes(m) : e.main[0] === m).map(e => {
+    const now = mine.find(l => l.ex === e.id), old = now ?? before(e.id, {session: g.session, at: g.at});
+    return `<button class="move" data-ex="${e.id}"><canvas data-move="${e.id}" aria-hidden="true"></canvas><b>${esc(e.name)}</b>${old ? `<small${now ? ' class="yes"' : ''}>${now ? tick : ''}${esc(lb(old.weight, e))}, ${plural(old.reps, 'rep')}${now ? '' : ' last time'}</small>` : ''}</button>`;
+  }).join('') + '</div>').join('');
+  if (html !== listed) {   // rebuilt only when it changes, and each row stays where it was swiped to
+    const at = Object.fromEntries([...document.querySelectorAll('.rail')].map(x => [x.dataset.m, x.scrollLeft]));
+    $('glist').innerHTML = listed = html;
+    for (const x of document.querySelectorAll('.rail')) x.scrollLeft = at[x.dataset.m] ?? 0;
+  }
+  look(done); animate();
   const all = s.m.every(m => done.has(m)), next = w.stages[g.stage + 1];
   act(next ? all ? `${s.name} finished. On to ${next.name.toLowerCase()}` : `Done with ${s.name.toLowerCase()}` : 'Finish workout', all);
+}
+
+// The body shows the muscle of the card in view: in the row being swiped, or else the one nearest the middle of the screen
+let swiped = null;
+function look(done = covered(lifts().filter(l => l.session === store.gym.session))) {
+  const near = (list, off) => [...list].sort((a, b) => off(a) - off(b))[0], box = e => e.getBoundingClientRect();
+  const rail = swiped?.isConnected ? swiped : near(document.querySelectorAll('.rail'), r => Math.abs((box(r).top + box(r).bottom) / 2 - innerHeight * .68));
+  const card = rail && (rail.scrollLeft > 20 && rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 4 ? rail.lastElementChild : near(rail.children, c => Math.abs(box(c).left - box(rail).left - 20)));
+  gpick = card?.dataset.ex ?? null;
+  const s = stageOf(store.gym), p = EX[gpick];
+  paint($('gfig'), s.side, s.box, {on: p?.main ?? [], help: p?.help, done});
+}
+// Up, a short hold, down slower, a short hold
+const beat = ms => { const t = ms % 3600, ease = x => .5 - Math.cos(Math.PI * x) / 2; return still.matches ? +(t > 1800) : t < 300 ? 0 : t < 1400 ? ease((t - 300) / 1100) : t < 1800 ? 1 : t < 3300 ? 1 - ease((t - 1800) / 1500) : 0; };
+function animate() {
+  if (gmoving) return;
+  let drawn = 0;
+  const go = now => {
+    if (view !== 'gym' || $('gwork').hidden) { gmoving = 0; return; }
+    gmoving = requestAnimationFrame(go);
+    if (now - drawn < 30) return;
+    drawn = now;
+    for (const c of document.querySelectorAll('#gwork canvas')) { const b = c.getBoundingClientRect(); if (b.width && b.right > 0 && b.left < innerWidth && b.bottom > 0 && b.top < innerHeight) sketch(c, c.dataset.move, beat(now)); }
+  };
+  gmoving = requestAnimationFrame(go);
 }
 
 function drawGymHome(g, mine) {
@@ -1179,10 +1485,10 @@ $('gchips').onclick = $('gfig').onclick = e => {
   if (!m || g.ex || !stageOf(g).m.includes(m)) return;
   gonly = gonly === m ? null : m; gpick = null; draw(); top0();
 };
-$('glist').onclick = e => {
-  const go = e.target.closest('[data-go]'), b = e.target.closest('[data-ex]');
-  if (go) openLift(go.dataset.go); else if (b) { gpick = gpick === b.dataset.ex ? null : b.dataset.ex; draw(); }
-};
+$('glist').onclick = e => { const b = e.target.closest('[data-ex]'); if (b) openLift(b.dataset.ex); };
+let looking = 0;
+const lookSoon = e => { swiped = e.target.classList.contains('rail') ? e.target : null; if (!looking && !$('gwork').hidden && !$('gpickbox').hidden) looking = requestAnimationFrame(() => { looking = 0; if (live()?.open && !live().ex && !live().end) look(); }); };
+$('glist').addEventListener('scroll', lookSoon, {capture: true, passive: true}); $('gym').addEventListener('scroll', lookSoon, {passive: true});
 $('gw').oninput = e => { const v = e.target.value.replace(',', '.').replace(/[^\d.]/g, '').replace(/^(\d*\.?\d{0,2}).*$/, '$1'); setDraft({w: v}); };
 $('gr').oninput = e => setDraft({r: e.target.value.replace(/\D/g, '')});
 for (const b of document.querySelectorAll('[data-add]')) b.onclick = () => {
