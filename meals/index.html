@@ -240,6 +240,7 @@ dialog[open] { animation: up .42s var(--ease); }
 #glist h2 { display: flex; justify-content: space-between; margin-top: 8px; }
 #glist h2:first-child { margin-top: 8px; }
 #glist h2 span { font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--blue); }
+#glist h2 .count { font-weight: 500; color: var(--soft); }
 #glist .rail { display: flex; gap: 12px; margin: 0 -20px; padding: 10px 20px 26px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none; }
 .rail::-webkit-scrollbar { display: none; }
 .move { flex: 0 0 min(78%, 300px); display: flex; flex-direction: column; padding: 0 0 14px; border-radius: 30px; text-align: left; scroll-snap-align: start; background: linear-gradient(180deg, #fff, #f3f6fb); box-shadow: inset 0 1px 1px #fff, 0 0 0 1px rgba(150,162,186,.22), 0 12px 24px -10px rgba(40,56,92,.2); }
@@ -696,7 +697,164 @@ const EX = Object.fromEntries([
   ['standing-calf', 'Standing calf raise', 'm', 'calf', 'soleus', 'Knees straight. Full stretch at the bottom, pause at the top.'],
   ['press-calf', 'Leg press calf raise', 'm', 'calf', 'soleus', 'Balls of your feet on the plate edge, knees straight.'],
   ['seated-calf', 'Seated calf raise', 'm', 'soleus', '', 'Bent knees move the work to the lower calf.'],
-  ['db-seated-calf', 'Seated dumbbell calf raise', 'd', 'soleus', '', 'Dumbbells on your knees, toes on a step.']
+  ['db-seated-calf', 'Seated dumbbell calf raise', 'd', 'soleus', '', 'Dumbbells on your knees, toes on a step.'],
+
+  ['wide-pull-up', 'Wide-grip pull-up', 'w', 'lats', 'mid', 'Hands well past your shoulders. Lead with your chest.'],
+  ['neutral-pull-up', 'Neutral-grip pull-up', 'w', 'lats', 'mid brach', 'Palms facing each other. Easier on the shoulders and elbows.'],
+  ['reverse-pulldown', 'Underhand pulldown', 'm', 'lats', 'mid bshort', 'Palms toward you at shoulder width. Elbows straight down.'],
+  ['one-arm-pulldown', 'One-arm pulldown', 'm', 'lats', 'mid', 'One handle. Pull your elbow to your hip and let it stretch at the top.'],
+  ['high-row', 'High row machine', 'm', 'lats', 'mid', 'Chest on the pad. Pull down and back, elbows toward your hips.'],
+  ['kneeling-pulldown', 'Kneeling rope pulldown', 'm', 'lats', '', 'Kneel and lean forward, arms long. Sweep the rope to your hips.'],
+  ['db-pullover', 'Dumbbell pullover', 'm', 'lats', 'pmid', 'Lie on a bench. Lower one dumbbell behind your head, elbows soft.'],
+  ['one-arm-cable-row', 'One-arm cable row', 'm', 'lats', 'mid', 'Reach forward for the stretch, then pull your elbow past your side.'],
+  ['meadows-row', 'Meadows row', 'm', 'lats', 'mid rdelt', 'Stand side-on to a landmine. Row the end of the bar with one hand.'],
+  ['pendlay-row', 'Pendlay row', 'b', 'mid', 'lats lower', 'Back level with the floor. Every rep starts from a dead stop.'],
+  ['yates-row', 'Underhand barbell row', 'b', 'mid', 'lats', 'Palms up, body more upright. Pull the bar to your waist.'],
+  ['bent-db-row', 'Two-dumbbell row', 'd', 'mid', 'lats lower', 'Hinge forward and row both dumbbells to your sides.'],
+  ['incline-db-row', 'Incline bench dumbbell row', 'd', 'mid', 'lats rdelt', 'Chest on an incline bench. Row both dumbbells and squeeze.'],
+  ['seal-row', 'Seal row', 'b', 'mid', 'lats rdelt', 'Lie face down on a raised bench and pull the bar up to it.'],
+  ['inverted-row', 'Inverted row', 'w', 'mid', 'lats', 'Hang under a bar, body straight, and pull your chest to it.'],
+  ['machine-row', 'Machine row', 'm', 'mid', 'lats', 'Chest on the pad. Pull the handles back and squeeze.'],
+  ['wide-cable-row', 'Wide-grip cable row', 'm', 'mid', 'rdelt lats', 'Long bar, elbows out. Pull to your upper stomach.'],
+  ['cable-shrug', 'Cable shrug', 'm', 'traps', '', 'Low cable and a bar. Shrug straight up and hold.'],
+  ['back-shrug', 'Behind-the-back shrug', 'b', 'traps', '', 'Bar behind your legs. Shrug up and slightly back.'],
+  ['trap-bar-shrug', 'Trap bar shrug', 'b', 'traps', '', 'Arms at your sides. Good for going heavy.'],
+  ['incline-shrug', 'Chest-supported shrug', 'd', 'traps', 'mid', 'Chest on an incline bench. Shrug up and back.'],
+  ['farmer-walk', 'Farmer’s walk', 'd', 'traps', '', 'Stand tall and walk with heavy dumbbells. Count steps as reps.'],
+  ['upright-row', 'Upright row', 'b', 'traps', '', 'Lead with your elbows and stop at chest height.'],
+  ['y-raise', 'Incline Y raise', 'd', 'traps', 'rdelt', 'Chest on an incline bench. Raise light dumbbells up into a Y.'],
+  ['incline-reverse-fly', 'Chest-supported reverse fly', 'd', 'rdelt', 'mid', 'Chest on an incline bench. Open your arms without swinging.'],
+  ['seated-reverse-fly', 'Seated reverse fly', 'd', 'rdelt', 'mid', 'Sit at the end of a bench, lean over your legs, arms out wide.'],
+  ['cable-reverse-fly', 'Cable reverse fly', 'm', 'rdelt', 'mid', 'Cross the cables, one in each hand, and pull your arms apart.'],
+  ['one-arm-rear-fly', 'One-arm cable rear fly', 'm', 'rdelt', 'mid', 'Reach across your body, then sweep the cable out wide.'],
+  ['rear-delt-row', 'Rear delt row', 'b', 'rdelt', 'mid', 'Bent over with a wide grip. Pull high toward your chest, elbows out.'],
+  ['band-pull-apart', 'Band pull-apart', 'w', 'rdelt', 'mid', 'Arms straight in front. Stretch the band until it meets your chest.'],
+  ['good-morning', 'Good morning', 'b', 'lower', 'ham glute', 'Bar on your back, soft knees. Push your hips back and bow.'],
+  ['seated-good-morning', 'Seated good morning', 'b', 'lower', '', 'Straddle a bench and lean forward with a flat back. Go light.'],
+  ['trap-bar-deadlift', 'Trap bar deadlift', 'b', 'lower', 'vasti glute', 'Stand inside the bar and push the floor away.'],
+  ['deficit-deadlift', 'Deficit deadlift', 'b', 'lower', 'ham traps', 'A deadlift standing on a low platform for a longer pull.'],
+  ['flat-back-extension', 'Flat-bench back extension', 'w', 'lower', 'ham glute', 'Legs level. Lower your upper body and rise until you are straight.'],
+  ['machine-back-extension', 'Back extension machine', 'm', 'lower', '', 'Push the pad back slowly and stop when you are upright.'],
+  ['superman', 'Superman', 'w', 'lower', 'glute', 'Face down. Lift your arms and legs together and hold a second.'],
+  ['bird-dog', 'Bird dog', 'w', 'lower', 'glute', 'On hands and knees. Reach out the opposite arm and leg.'],
+
+  ['alternating-curl', 'Alternating dumbbell curl', 'd', 'blong bshort', 'brach', 'One arm at a time, turning your palm up. Count reps per arm.'],
+  ['seated-db-curl', 'Seated dumbbell curl', 'd', 'blong bshort', 'brach', 'Back on the pad so you can’t swing. Curl both together.'],
+  ['close-curl', 'Close-grip curl', 'b', 'blong', 'bshort', 'Hands inside your shoulders moves the work to the long head.'],
+  ['cable-drag-curl', 'Cable drag curl', 'm', 'blong', 'bshort', 'Low cable. Drag the bar up your body, elbows going back.'],
+  ['lying-db-curl', 'Lying dumbbell curl', 'd', 'blong', 'bshort', 'Lie flat, arms hanging down beside you, and curl.'],
+  ['ez-curl', 'EZ-bar curl', 'b', 'bshort', 'blong brach', 'The bent bar is easier on your wrists. Elbows still.'],
+  ['wide-curl', 'Wide-grip curl', 'b', 'bshort', 'blong', 'Hands outside your shoulders moves the work to the short head.'],
+  ['cable-curl', 'Cable curl', 'm', 'bshort', 'blong', 'Low cable and a straight bar. Tension the whole way.'],
+  ['high-cable-curl', 'High cable curl', 'm', 'bshort', 'blong', 'Stand between high cables, arms out, and curl toward your ears.'],
+  ['one-arm-cable-curl', 'One-arm cable curl', 'm', 'bshort', 'blong', 'Low cable, one handle. Turn your palm up as you curl.'],
+  ['machine-curl', 'Machine curl', 'm', 'bshort', 'blong', 'Elbows in line with the pivot. Lower it slowly.'],
+  ['db-preacher-curl', 'One-arm preacher curl', 'd', 'bshort', 'blong', 'Arm flat on the pad. Stop just short of straight.'],
+  ['seated-hammer', 'Seated hammer curl', 'd', 'brach', 'blong', 'Back on the pad, thumbs up the whole way.'],
+  ['cross-body-hammer', 'Cross-body hammer curl', 'd', 'brach', 'blong', 'Thumb up. Curl across toward the other shoulder.'],
+  ['incline-hammer', 'Incline hammer curl', 'd', 'brach', 'blong', 'Lie back on an incline and keep your thumbs up.'],
+  ['preacher-hammer', 'Preacher hammer curl', 'd', 'brach', 'blong', 'Arm on the pad, thumb up.'],
+  ['reverse-preacher', 'Reverse preacher curl', 'b', 'brach', '', 'Palms down with your arms on the pad. Go light.'],
+  ['cable-reverse-curl', 'Cable reverse curl', 'm', 'brach', '', 'Low cable, palms down, wrists straight.'],
+  ['zottman-curl', 'Zottman curl', 'd', 'brach', 'bshort blong', 'Curl with palms up, turn them over at the top, lower palms down.'],
+
+  ['smith-incline', 'Smith machine incline press', 'm', 'pupper', 'pmid', 'The bar path is fixed, so set the bench to hit your upper chest.'],
+  ['incline-machine-press', 'Incline chest press machine', 'm', 'pupper', 'pmid', 'Press up and away. Keep your shoulder blades back.'],
+  ['incline-db-fly', 'Incline dumbbell fly', 'd', 'pupper', 'pmid', 'Soft elbows. Open wide, then hug the dumbbells together.'],
+  ['incline-cable-fly', 'Incline cable fly', 'm', 'pupper', 'pmid', 'Bench between two low cables. Bring your hands together up top.'],
+  ['landmine-press', 'Landmine press', 'm', 'pupper', '', 'Push the end of the bar up and forward with one hand.'],
+  ['reverse-bench', 'Reverse-grip bench press', 'b', 'pupper', 'pmid tmed', 'Palms toward you, elbows tucked. Use a spotter.'],
+  ['decline-push-up', 'Feet-up push-up', 'w', 'pupper', 'pmid', 'Feet on a bench moves the work to your upper chest.'],
+  ['smith-bench', 'Smith machine bench press', 'm', 'pmid', 'plow pupper', 'Fixed bar path. Lower to your mid chest.'],
+  ['db-fly', 'Dumbbell fly', 'd', 'pmid', 'pupper', 'Soft elbows. Lower until your chest stretches, then hug back up.'],
+  ['cable-press', 'Standing cable press', 'm', 'pmid', 'plow', 'Cables behind you at chest height. Step forward and press.'],
+  ['squeeze-press', 'Dumbbell squeeze press', 'd', 'pmid', 'tmed', 'Push the dumbbells against each other the whole time.'],
+  ['svend-press', 'Plate squeeze press', 'm', 'pmid', '', 'Squeeze a plate between your palms and press it straight out.'],
+  ['wide-push-up', 'Wide push-up', 'w', 'pmid', 'plow', 'Hands well past your shoulders. Body in one line.'],
+  ['deficit-push-up', 'Deep push-up', 'w', 'pmid', 'plow', 'Hands on blocks so your chest can go lower than your hands.'],
+  ['decline-db-press', 'Decline dumbbell press', 'd', 'plow', 'pmid', 'Bench tilted down. Press up and slightly in.'],
+  ['decline-fly', 'Decline dumbbell fly', 'd', 'plow', 'pmid', 'Bench tilted down. Open wide with soft elbows.'],
+  ['smith-decline', 'Smith machine decline press', 'm', 'plow', 'pmid', 'Lower the bar to the bottom of your chest.'],
+  ['decline-machine-press', 'Decline chest press machine', 'm', 'plow', 'pmid', 'Press forward and down. Shoulders stay low.'],
+  ['incline-push-up', 'Hands-up push-up', 'w', 'plow', 'pmid', 'Hands on a bench. Easier, and it hits your lower chest.'],
+
+  ['one-arm-overhead', 'One-arm overhead extension', 'd', 'tlong', '', 'Elbow up by your ear. Lower the dumbbell behind your head.'],
+  ['french-press', 'Standing overhead bar extension', 'b', 'tlong', 'tmed', 'EZ bar behind your head, elbows pointing up.'],
+  ['db-skull-crusher', 'Dumbbell skull crusher', 'd', 'tlong', 'tlat tmed', 'Palms facing in. Lower the dumbbells beside your head.'],
+  ['incline-skull-crusher', 'Incline skull crusher', 'b', 'tlong', 'tlat', 'On an incline bench for a bigger stretch.'],
+  ['cable-skull-crusher', 'Lying cable extension', 'm', 'tlong', 'tlat tmed', 'Bench in front of a low cable. Only your forearms move.'],
+  ['one-arm-cable-overhead', 'One-arm overhead cable extension', 'm', 'tlong', '', 'Face away from the cable and straighten one arm at a time.'],
+  ['v-bar-pushdown', 'V-bar pushdown', 'm', 'tlat', 'tmed', 'The angled bar is easy on the wrists. Good for heavy weight.'],
+  ['one-arm-pushdown', 'One-arm pushdown', 'm', 'tlat', 'tmed', 'One handle. Keep your elbow pinned to your side.'],
+  ['tricep-kickback', 'Dumbbell kickback', 'd', 'tlat', 'tlong', 'Bent over, upper arm level. Straighten your arm behind you.'],
+  ['cable-arm-kickback', 'Cable triceps kickback', 'm', 'tlat', 'tlong', 'Bent over, low cable. Only your forearm moves.'],
+  ['cross-cable-extension', 'Crossed cable extension', 'm', 'tlat', 'tmed', 'High cables crossed in front. Push down and out to your sides.'],
+  ['low-dip', 'Bench dip', 'w', 'tlat', 'tmed', 'Hands on a bench behind you, heels on the floor.'],
+  ['dip-machine', 'Seated dip machine', 'm', 'tlat', 'tmed plow', 'Push the handles straight down and lock out.'],
+  ['diamond-push-up', 'Diamond push-up', 'w', 'tlat', 'tmed pmid', 'Hands together under your chest, elbows close.'],
+  ['jm-press', 'JM press', 'b', 'tmed', 'tlong tlat', 'Half press, half skull crusher. Lower the bar toward your throat.'],
+  ['floor-press', 'Floor press', 'b', 'tmed', 'tlat pmid', 'Lie on the floor. Pause when your elbows touch, then press.'],
+  ['close-db-press', 'Close-grip dumbbell press', 'd', 'tmed', 'tlat pmid', 'Palms facing in, elbows brushing your sides.'],
+  ['smith-close-bench', 'Smith machine close-grip press', 'm', 'tmed', 'tlat', 'Hands at shoulder width, elbows tucked.'],
+  ['tate-press', 'Tate press', 'd', 'tmed', 'tlat', 'Elbows out. Lower the dumbbells to your chest, then straighten.'],
+  ['one-arm-reverse-pushdown', 'One-arm reverse pushdown', 'm', 'tmed', 'tlat', 'Palm up, one handle. Lock out every rep.'],
+  ['close-push-up', 'Close push-up', 'w', 'tmed', 'tlat pmid', 'Hands under your shoulders, elbows against your ribs.'],
+
+  ['front-squat', 'Front squat', 'b', 'vasti', 'rectus', 'Bar on the front of your shoulders, elbows high, chest up.'],
+  ['smith-squat', 'Smith machine squat', 'm', 'vasti', 'glute', 'Feet a little forward. Sit straight down.'],
+  ['db-squat', 'Dumbbell squat', 'd', 'vasti', 'adds', 'Dumbbells at your sides, chest up.'],
+  ['box-squat', 'Box squat', 'b', 'vasti', 'glute', 'Sit back to a box, pause, then drive up.'],
+  ['zercher-squat', 'Zercher squat', 'b', 'vasti', 'rectus', 'Hold the bar in the bend of your elbows and stay upright.'],
+  ['belt-squat', 'Belt squat', 'm', 'vasti', 'adds', 'The weight hangs from your hips, so your back gets a break.'],
+  ['single-leg-press', 'Single-leg press', 'm', 'vasti', 'adds', 'One foot on the plate. Evens out your legs. Count reps per leg.'],
+  ['step-up', 'Dumbbell step-up', 'd', 'vasti', 'glute', 'Whole foot on the box. Push through that leg, not the back one.'],
+  ['pistol-squat', 'Pistol squat', 'w', 'vasti', 'glute', 'One leg, the other held straight out in front.'],
+  ['one-leg-extension', 'One-leg extension', 'm', 'rectus', 'vasti', 'One leg at a time. Pause at the top.'],
+  ['reverse-nordic', 'Reverse nordic', 'w', 'rectus', 'vasti', 'Kneel tall and lean back in a straight line from knees to head.'],
+  ['cyclist-squat', 'Heels-up squat', 'm', 'rectus vasti', '', 'Heels on a wedge, feet close. Knees go well forward.'],
+  ['spanish-squat', 'Spanish squat', 'w', 'rectus', 'vasti', 'Strong band behind your knees. Sit back with upright shins.'],
+  ['cable-knee-raise', 'Cable knee drive', 'm', 'rectus', '', 'Ankle strap on, cable behind you. Drive your knee up.'],
+  ['cable-adduction', 'Cable inner thigh pull', 'm', 'adds', '', 'Ankle strap on. Pull your leg in across your body.'],
+  ['sumo-leg-press', 'Wide leg press', 'm', 'adds', 'vasti', 'Feet wide and high on the plate, toes out.'],
+  ['sumo-deadlift', 'Sumo deadlift', 'b', 'adds', 'glute lower', 'Wide stance, hands inside your knees. Push your knees out.'],
+  ['side-lunge', 'Side lunge', 'd', 'adds', 'vasti glute', 'Step out wide and sit into that leg. The other stays straight.'],
+  ['cossack-squat', 'Cossack squat', 'w', 'adds', 'vasti', 'Very wide stance. Sink to one side, then the other.'],
+  ['lying-adduction', 'Lying inner thigh raise', 'w', 'adds', '', 'On your side, top leg crossed in front. Lift the bottom leg.'],
+
+  ['db-rdl', 'Dumbbell Romanian deadlift', 'd', 'ham', 'glute', 'Dumbbells close to your legs. Push your hips back.'],
+  ['single-leg-rdl', 'Single-leg Romanian deadlift', 'd', 'ham', 'glute gmed', 'Hinge on one leg as the other goes straight back.'],
+  ['stiff-leg-deadlift', 'Stiff-leg deadlift', 'b', 'ham', 'lower glute', 'Legs almost straight, back flat, bar close.'],
+  ['standing-curl', 'Standing leg curl', 'm', 'ham', '', 'One leg at a time. Keep your hips still.'],
+  ['cable-leg-curl', 'Cable leg curl', 'm', 'ham', '', 'Ankle strap on a low cable. Pull your heel to your glutes.'],
+  ['ball-curl', 'Stability ball leg curl', 'w', 'ham', 'glute', 'Hips up, heels on the ball. Roll it toward you.'],
+  ['glute-ham-raise', 'Glute-ham raise', 'w', 'ham', 'glute calf', 'Body straight. Pull yourself up with your hamstrings.'],
+  ['kettlebell-swing', 'Kettlebell swing', 'm', 'ham glute', 'lower', 'Snap your hips forward. Your arms just hold on.'],
+  ['glute-bridge', 'Glute bridge', 'w', 'glute', 'ham', 'Shoulders on the floor. Squeeze at the top for a second.'],
+  ['one-leg-hip-thrust', 'Single-leg hip thrust', 'w', 'glute', 'ham', 'One foot down, the other in the air. Keep your hips level.'],
+  ['machine-hip-thrust', 'Hip thrust machine', 'm', 'glute', 'ham', 'Pad across your hips. Drive up and pause.'],
+  ['cable-pull-through', 'Cable pull-through', 'm', 'glute', 'ham', 'Rope between your legs. Hinge, then snap your hips forward.'],
+  ['donkey-kick', 'Donkey kick', 'w', 'glute', '', 'On hands and knees. Push one heel up to the ceiling.'],
+  ['high-step-up', 'High step-up', 'd', 'glute', 'ham vasti', 'A box at knee height and a slight lean forward.'],
+  ['curtsy-lunge', 'Curtsy lunge', 'd', 'glute gmed', 'vasti', 'Step back and across behind your front leg.'],
+  ['frog-pump', 'Frog pump', 'w', 'glute', 'adds', 'Soles together, knees out. Short, quick squeezes.'],
+  ['band-abduction', 'Seated band abduction', 'w', 'gmed', 'glute', 'Band above your knees. Push them apart and hold.'],
+  ['band-walk', 'Lateral band walk', 'w', 'gmed', 'glute', 'Stay low and step sideways against the band.'],
+  ['side-lying-raise', 'Side-lying leg raise', 'w', 'gmed', '', 'On your side. Lift the top leg with your toes forward.'],
+  ['clamshell', 'Clamshell', 'w', 'gmed', 'glute', 'On your side, knees bent, feet together. Open your top knee.'],
+  ['fire-hydrant', 'Fire hydrant', 'w', 'gmed', 'glute', 'On hands and knees. Lift one bent leg out to the side.'],
+  ['side-step-up', 'Lateral step-up', 'd', 'gmed', 'vasti glute', 'Stand beside the box and step up sideways.'],
+
+  ['smith-calf', 'Smith machine calf raise', 'm', 'calf', 'soleus', 'Toes on a block, bar on your back. Full stretch each rep.'],
+  ['barbell-calf', 'Barbell calf raise', 'b', 'calf', 'soleus', 'Bar on your back, rising slowly for balance.'],
+  ['db-calf', 'Dumbbell calf raise', 'd', 'calf', 'soleus', 'Dumbbells at your sides, toes on a step.'],
+  ['one-leg-calf', 'One-leg calf raise', 'm', 'calf', 'soleus', 'Hold a dumbbell on the working side and the wall with the other hand.'],
+  ['donkey-calf', 'Donkey calf raise', 'm', 'calf', 'soleus', 'Bent over, pad on your lower back. Big stretch at the bottom.'],
+  ['hack-calf', 'Hack squat calf raise', 'm', 'calf', 'soleus', 'Back on the pad, legs straight, balls of your feet on the plate.'],
+  ['barbell-seated-calf', 'Seated barbell calf raise', 'b', 'soleus', '', 'Bar across your knees with a pad, toes on a step.'],
+  ['smith-seated-calf', 'Smith machine seated calf raise', 'm', 'soleus', '', 'Sit under the bar and rest it on your knees.'],
+  ['one-leg-seated-calf', 'One-leg seated calf raise', 'd', 'soleus', '', 'Dumbbell on one knee. One leg at a time.'],
+  ['bent-knee-calf', 'Bent-knee calf raise', 'm', 'soleus', 'calf', 'In the standing machine with your knees kept bent.'],
+  ['bent-press-calf', 'Bent-knee leg press calf raise', 'm', 'soleus', 'calf', 'On the leg press with your knees kept bent.']
 ].map(([id, name, kind, main, help, how]) => [id, {id, name, kind, main: main.split(' '), help: help ? help.split(' ') : [], how}]));
 const WORK = {
   pull: {name: 'Back and biceps', side: 'back', box: '-135 90 270 270', stages: [
@@ -807,7 +965,7 @@ function person(J, role) {
     const shin = V.unit(V.sub(q.A, q.N)), fore = V.unit(V.cross(V.cross(leg, ahead), shin));   // the knee is a hinge
     const low = (k, a, w) => V.add(V.add(V.mix(q.N, q.A, k), fore, a), outer, w);
     put('', [ball(q.N, .05), ball(V.mix(q.N, q.A, .35), .044), ball(q.A, .03)]);
-    put('soleus', [ball(low(.45, -.018, 0), .036), ball(low(.8, -.012, 0), .025)], .004);
+    put('soleus', [ball(low(.48, -.026, 0), .035), ball(low(.82, -.02, 0), .026)], .006);
     put('calf', [ball(low(.14, -.02, .006), .038), ball(low(.34, -.03, 0), .043), ball(low(.5, -.022, 0), .03)], .006);
     put('', [ball(V.add(q.A, V.sub(q.toe, q.A), -.18), .034), ball(V.mix(q.A, q.toe, .45), .034), ball(q.toe, .024)]);
   }
@@ -934,6 +1092,192 @@ const MOVES = {
   'db-seated-calf': [-34, {h: [0, .52], t: 4, F: [.4, .14, .13], K: [.2, 1, 0], o: 18, H: [.36, .66, .13], P: [-.3, -.6, .6]}, {F: [.42, .265, .13], o: -38, H: [.36, .76, .13]}, [() => [slab([-.3, .395], [.16, .395], .4, .07), ...legs([-.2, .37], [.06, .37])], floorBox(.5, .17, .26, .5), J => J.s.flatMap(q => bell(V.add(q.N, [-.08, .1, 0]), [1, 0, 0], .05))], {tilt: 6}]
 };
 
+// More equipment
+const rails = (r = .15, half = .5) => J => [...barbell(r, half)(J), ...[-1, 1].map(k => rod([J.grip[0], 0, k * (half + .09)], [J.grip[0], 2.1, k * (half + .09)], .016, 'frame', -.3, 1))];
+const one = (from, x = from[0] + .05) => J => [tower(x, 2.1, from[2] || 0), {...disc(from, [0, 0, 1], .035, .03), loose: 1}, rod(from, J.s[0].grip, .005, 'wire', 0, 1), rod(V.add(J.s[0].grip, J.s[0].side, .05), V.add(J.s[0].grip, J.s[0].side, -.05), .014)];
+const strap = from => J => [tower(from[0] + (from[0] < 0 ? -.06 : .06), 2.1, from[2]), {...disc(from, [0, 0, 1], .035, .03), loose: 1}, rod(from, J.s[0].A, .005, 'wire', 0, 1), rod(V.add(J.s[0].A, [-.02, .03, 0]), V.add(J.s[0].A, [.02, .03, 0]), .034, 'plate', .03)];
+const pair = (x, y, cross = 1, z = 1.05) => J => J.s.flatMap(q => { const from = [x, y, q.z * z * cross]; return [tower(x, 2.1, q.z * (z + .05)), rod(from, q.grip, .005, 'wire', 0, 1), rod(V.add(q.grip, [0, .04, 0]), V.add(q.grip, [0, -.04, 0]), .013)]; });
+const hexbar = (r, drop) => J => { const [x, y] = J.grip, p = (a, b) => [x + a, y - drop, b]; return [...J.s.map(q => rod([x - .07, y, q.grip[2]], [x + .07, y, q.grip[2]], .014)), ...J.s.flatMap(q => [rod([x - .07, y, q.grip[2]], p(-.1, q.grip[2]), .01), rod([x + .07, y, q.grip[2]], p(.1, q.grip[2]), .01), rod(p(-.3, q.z * .17), p(0, q.z * .36), .012), rod(p(.3, q.z * .17), p(0, q.z * .36), .012), rod(p(0, q.z * .36), p(0, q.z * .6), .012), disc(p(0, q.z * .5), [0, 0, 1], r, .045)]), rod(p(.3, .17), p(.3, -.17), .012), rod(p(-.3, .17), p(-.3, -.17), .012)]; };
+const kettle = J => { const n = J.s[0].fore, p = V.add(J.grip, n, .13); return [{pts: [ball(p, .085)], c: 'plate', bias: 0}, rod(V.add(p, [0, 0, .05]), V.add(J.grip, [0, 0, .05]), .012, 'plate'), rod(V.add(p, [0, 0, -.05]), V.add(J.grip, [0, 0, -.05]), .012, 'plate')]; };
+const along = J => bell(V.add(J.grip, J.s[0].fore, .06), J.s[0].fore, .062);
+const kneeband = J => { const at = q => V.add(V.mix(q.Q, q.N, .86), [0, .03, 0]); return [rod(at(J.s[0]), at(J.s[1]), .018, 'plate', .06)]; };
+const ankleband = J => [rod(V.mix(J.s[0].N, J.s[0].A, .8), V.mix(J.s[1].N, J.s[1].A, .8), .014, 'plate', .03)];
+const bench2 = (a, b, y) => () => [slab([a, y], [b, y], .5, .08), ...legs([a + .08, y - .04], [b - .08, y - .04])];
+const onKnees = (r, half) => J => { const k = V.add(V.mix(J.s[0].N, J.s[1].N, .5), [-.05, .085, 0]), B = {grip: k}; return [...(half ? rails(r, half)(B) : barbell(r, .5)(B)), roller(k, .2, .034, .02)]; };
+const inclineFront = [front(.05, .44), () => [rod([-.05, 0, 0], [.07, .7, 0], .025, 'frame', -.2), rod([-.3, .015, 0], [.3, .015, 0], .02, 'frame', -.4)]];
+// A push-up with the feet and hands at these heights
+const push = (feet, hands, z, P, deep = .35) => { const line = p => { const s = (hands + .47 - deep * p - feet) / 1.31, c = Math.sqrt(1 - s * s); return [s, c]; }, x = -.95 + 1.31 * line(.5)[1] + .02; return p => { const [s, c] = line(p); return {h: [-.95 + .85 * c, feet + .85 * s], t: 90 - Math.asin(s) / RAD, n: -20, F: [-.95, feet, .07], K: [.2, -1, 0], o: -78, H: [x, hands + .03, z], P}; }; };
+const kneel = (base, far, near) => p => { const d = far + (near - far) * p, a = d * RAD; return {h: [.43 * Math.sin(a), base + .43 * Math.cos(a)], t: d + 2, F: [-.42, base + .01, .1], K: [1, -.3, 0], o: 185, T: [.19, .36, -.04], P: [0, -1, .7]}; };
+const QUAD = {h: [0, .5], t: 82, n: -22, H: [.47, .04, .17], H2: [.47, .04, .17], P: [-1, .2, .2], P2: [-1, .2, .2], L: [0, -90, 0, 0], L2: [0, -90, 0, 0]};
+const SIDE = {h: [0, .12], t: -90, n: 8, T: [.17, .3, .0], P: [0, -.2, 1], T2: [.1, .62, -.02], P2: [.6, .6, .1]}, ROLL = {roll: .24, tilt: 20};
+const GOB = {T: [.19, .33, .035], P: [0, -1, .35]}, REST = {T2: [.05, .05, .18], P2: [-.5, 0, 1]}, CROSS = {T: [.17, .36, -.04], P: [0, -1, .8]};
+const SQ = {h: [-.24, .45], t: 30, n: -14}, ONBACK = {T: [-.1, .47, .32], P: [-.5, -1, 0]};
+// A move like another, with what differs: start, end, equipment, camera, framing
+const like = (id, a, b, gear, turn, frame) => { const M = MOVES[id]; return [turn ?? M[0], {...M[1], ...a}, {...M[2], ...b}, gear ?? M[3], frame ?? M[4]]; };
+const PADS = [() => [roller([.3, .7], .2), rod([.3, .7, 0], [.62, .4, 0], .02, 'frame', -.3)]];
+const FOOTPLATE = () => [slab([.8, .22], [.86, .56], .4, .04, 'plate')];
+const hang = (half, z) => () => [rod([0, 2.085, -half], [0, 2.085, half], .016), ...(z ? [-1, 1].map(k => rod([-.12, 2.085, k * z], [.12, 2.085, k * z], .016)) : [])];
+const block = floorBox(.1, .17), easy = barbell(.085, .4);
+
+Object.assign(MOVES, {
+  'wide-pull-up': like('pull-up', {h: [-.02, 1.15], H: [0, 2.05, .5]}, {h: [-.1, 1.46]}, [hang(.72)]),
+  'neutral-pull-up': like('chin-up', {H: [0, 2.05, .13], P: [.6, -1, .15]}, {}, [hang(.5, .13)]),
+  'reverse-pulldown': like('lat-pulldown', {H: [.1, 1.53, .18], P: [.5, -1, .15]}, {H: [.17, 1.04, .18]}, null, -34),
+  'one-arm-pulldown': like('close-pulldown', {H: [.12, 1.52, .18], T2: [.24, .14, .14], P2: [-1, -.2, .5]}, {H: [.1, 1, .2]}, [seat(), one([.2, 2, .1], .75), ...PADS]),
+  'high-row': [-38, {...SIT, t: 6, H: [.42, 1.4, .2], P: [-.5, -.7, .6]}, {t: 0, H: [.08, .98, .27]}, [seat(), front(.14, .42), () => [rod([.3, 0, 0], [.24, .85, 0], .028, 'frame', -.1), rod([.3, 0, 0], [.72, 1.95, 0], .028, 'frame', -.4), rod([.72, 1.95, -.24], [.72, 1.95, .24], .02, 'frame', -.3)], grips([.72, 1.95, .24])]],
+  'kneeling-pulldown': [-36, {h: [0, .49], t: 28, n: -14, L: [0, -90], U: [138, 146, -.12]}, {t: 42, U: [22, 34, -.06]}, [cable([.95, 1.75, 0], 1, 'rope')]],
+  'db-pullover': [30, {...SUP, U: [252, 264, -.33, -.33]}, {U: [196, 190, -.33, -.33]}, [flat(), along]],
+  'one-arm-cable-row': like('cable-row', {H: [.6, .82, .17], T2: [.26, .1, .13], P2: [-1, -.3, .5]}, {H: [.14, .76, .21]}, [seat(.365, -.18, .2), one([1.15, .72, .1], 1.2), FOOTPLATE]),
+  'meadows-row': [-30, {h: [-.16, .82], t: 62, n: -22, F: [-.34, .08, .13], F2: [.2, .08, .12], H: [.3, .5, .22], P: [-.7, .8, .4], T2: [.24, .0, .12], P2: [-1, 0, .5]}, {H: [.06, .88, .24]}, [J => { const from = [1.15, .04, .1], g = J.s[0].grip, n = V.unit(V.sub(from, g)), m = V.add(g, n, .2); return [rod(from, V.add(g, n, -.07), .014, 'metal', -.05), disc(m, n, .15, .05)]; }]],
+  'pendlay-row': [-35, {h: [-.24, .72], t: 80, n: -30, F: [0, .08, .12], H: [.24, .22, .26], P: [-.6, .9, .6]}, {H: [.12, .62, .28]}, [barbell(.19)]],
+  'yates-row': [-35, {h: [-.12, .88], t: 38, n: -18, F: [0, .08, .12], H: [.24, .7, .19], P: [-1, .3, .12]}, {H: [.06, .98, .2]}, [barbell()]],
+  'bent-db-row': [-35, {...HINGE, H: [.28, .52, .22], P: [-.7, .8, .3]}, {H: [.06, .86, .23]}, [bells('thumb')]],
+  'incline-db-row': [-36, {h: [-.24, .64], t: 46, n: -8, F: [-.52, .08, .13], o: -20, H: [.1, .42, .2], P: [-.5, .7, .6]}, {H: [-.06, .76, .27]}, [...inclineFront, bells('thumb')]],
+  'seal-row': [-32, {h: [-.25, .9], t: 90, n: -14, L: [-90, -90], H: [.21, .38, .25], P: [-.5, 1, .6]}, {H: [.1, .7, .29]}, [() => [slab([-.85, .76], [.34, .76], .24, .06), ...legs([-.75, .74], [.22, .74])], barbell(.12)]],
+  'inverted-row': [-24, {h: [.135, .34], t: -73.6, n: 14, F: [.95, .1, .08], K: [0, 1, 0], o: 72, H: [-.24, 1, .26], P: [.2, -1, .6]}, {h: [.232, .554], t: -57.7}, [() => [rod([-.24, 1.035, -.6], [-.24, 1.035, .6], .016), ...[-.6, .6].map(z => rod([-.24, 0, z], [-.24, 1.3, z], .02, 'frame', -.3))]]],
+  'machine-row': [-38, {...SIT, t: 6, H: [.52, .96, .2], P: [-1, 0, .5]}, {H: [.1, .94, .27]}, [seat(), front(.14, .42), () => [rod([.3, 0, 0], [.24, .85, 0], .028, 'frame', -.1), rod([.3, .05, 0], [.75, .05, 0], .024, 'frame', -.3), rod([.75, .05, -.24], [.75, .05, .24], .02, 'frame', -.2)], grips([.75, .05, .24])]],
+  'wide-cable-row': like('cable-row', {H: [.56, .88, .34], P: [-.5, .2, 1]}, {H: [.17, .84, .36]}, [seat(.365, -.18, .2), cable([1.15, .72, 0], 1.2), J => bar(.42)(J), FOOTPLATE]),
+  'cable-shrug': [-38, {...STAND, U: [14, 18, .02], lift: -.012}, {lift: .065}, [cable([.5, .14, 0], .58)], KNEES],
+  'back-shrug': [-38, {...STAND, U: [-16, -14, .08], lift: -.012}, {lift: .065}, [barbell()], KNEES],
+  'trap-bar-shrug': [-38, {...STAND, U: [0, 2, .17], lift: -.012}, {lift: .065}, [hexbar(.15, .05)], KNEES],
+  'incline-shrug': [-40, {h: [-.24, .64], t: 48, n: -8, F: [-.52, .08, .13], o: -20, U: [0, 2, .06], lift: -.012}, {lift: .065}, [...inclineFront, bells('room')]],
+  'farmer-walk': [-36, {h: [0, .88], t: 3, F: [.27, .08, .09], F2: [-.3, .15, .09], o: 12, o2: -48, U: [-4, 2, .1], U2: [6, 8, .1]}, {F: [-.3, .15, .09], F2: [.27, .08, .09], o: -48, o2: 12, U: [6, 8, .1], U2: [-4, 2, .1]}, [bells('room')]],
+  'upright-row': [-34, {...STAND, H: [.17, .84, .13], P: [.1, .7, 1]}, {H: [.17, 1.26, .13]}, [easy], KNEES],
+  'y-raise': [-40, {h: [-.24, .64], t: 48, n: -8, F: [-.52, .08, .13], o: -20, U: [6, 8, .05]}, {U: [124, 126, .5]}, [...inclineFront, bells('thumb')]],
+  'incline-reverse-fly': [-40, {h: [-.24, .64], t: 48, n: -8, F: [-.52, .08, .13], o: -20, G: [-20, -24, -20]}, {G: [88, 78, 0]}, [...inclineFront, bells('room')]],
+  'seated-reverse-fly': [-38, {h: [0, .5], t: 64, n: -25, F: [.34, .08, .1], G: [6, 0, -6]}, {G: [88, 78, 0]}, [() => [slab([-.3, .375], [.14, .375], .4, .07), ...legs([-.2, .35], [.04, .35])], bells('room')]],
+  'cable-reverse-fly': [-46, {...STAND, h: [-.06, .915], G: [2, -14, 4]}, {G: [86, 80, 2]}, [pair(.55, 1.5, -1, .8)], KNEES],
+  'one-arm-rear-fly': [-46, {...STAND, ...REST, G: [-4, -24, 0]}, {G: [88, 82, 0]}, [one([.35, 1.38, -.85], .4)], KNEES],
+  'rear-delt-row': [-38, {...HINGE, t: 68, H: [.24, .56, .4], P: [-.1, .7, 1]}, {H: [.2, .84, .42]}, [barbell(.12, .66)]],
+  'band-pull-apart': [-46, {...STAND, G: [6, 4, 0]}, {G: [86, 82, 0]}, [J => [rod(J.s[0].grip, J.s[1].grip, .012, 'plate', .1)]], KNEES],
+  'good-morning': [-30, {...STAND, K: [1, 0, .1], ...ONBACK}, {h: [-.25, .86], t: 68, n: -28}, [barbell()]],
+  'seated-good-morning': [-30, {h: [0, .5], t: 4, F: [.3, .08, .32], K: [1, 0, .7], ...ONBACK}, {t: 54, n: -24}, [() => [slab([-.3, .385], [.5, .385], .24, .06), ...legs([-.2, .36], [.4, .36])], barbell(.12)]],
+  'trap-bar-deadlift': [-34, {h: [-.2, .56], t: 42, n: -26, F: [0, .08, .1], K: [1, 0, .2], H: [.1, .33, .29], P: [-1, 0, .1]}, {h: [0, .915], t: 0, n: 0, H: [.02, .83, .29]}, [hexbar(.19, .13)]],
+  'deficit-deadlift': [-30, {h: [-.26, .54], t: 56, n: -30, F: [0, .17, .1], K: [1, 0, .3], H: [.11, .2, .24], P: [-1, 0, .2]}, {h: [0, 1], t: -3, n: 0, H: [.13, .9, .24]}, [barbell(.19), floorBox(-.16, .09, .44, .42)]],
+  'flat-back-extension': [-26, {h: [0, .9], t: 164, n: 0, L: [-90, -90], ...CROSS}, {t: 90}, [() => [slab([-.3, .775], [-.04, .775], .34, .08), rod([-.17, 0, 0], [-.17, .74, 0], .028, 'frame', -.3), roller([-.78, .98], .2, .042), rod([-.78, .96, 0], [-.78, .05, 0], .02, 'frame', -.3), rod([-.85, .02, 0], [.1, .02, 0], .022, 'frame', -.4)]]],
+  'machine-back-extension': [-26, {...SIT, t: 52, n: -10, ...CROSS}, {t: -14}, [seat(), J => { const p = J.body(-.14, .4); return [roller(p, .2, .05), rod([0, .5, .24], [p[0], p[1], .24], .018, 'frame', .1), rod([0, .5, -.24], [p[0], p[1], -.24], .018, 'frame', -.1)]; }]],
+  'superman': [-24, {h: [0, .1], t: 90, n: -14, L: [-90, -90], U: [90, 92, .12]}, {t: 74, n: -16, L: [-104, -106], U: [106, 108, .12]}, []],
+  'bird-dog': [-24, {...QUAD}, {H: [.98, .66, .17], L2: [-92, -94, 0, 0]}, []],
+
+  'alternating-curl': [40, {...STAND, U: [3, 10, .05], U2: [9, 138, .05]}, {U: [9, 138, .05], U2: [3, 10, .05]}, [bells()], WAIST],
+  'seated-db-curl': [36, {...SIT, t: -6, U: [0, 8, .08]}, {U: [6, 138, .06]}, [seat(), rest(), bells()]],
+  'close-curl': like('barbell-curl', {U: [3, 12, -.09]}, {U: [10, 142, -.09]}),
+  'cable-drag-curl': like('drag-curl', {H: [.15, .83, .15]}, {H: [.15, 1.17, .15]}, [cable([.5, .14, 0], .58, 'short')]),
+  'lying-db-curl': [30, {...SUP, h: [.25, .62], U: [36, 42, .12]}, {U: [42, 184, .1]}, [flat(-.62, .32, .505), bells()]],
+  'ez-curl': like('barbell-curl', {U: [3, 12, 0]}, {U: [10, 142, 0]}, [easy]),
+  'wide-curl': like('barbell-curl', {U: [3, 12, .16, .26]}, {U: [10, 138, .16, .26]}, [barbell(.12, .62)]),
+  'cable-curl': like('barbell-curl', {U: [3, 18, 0]}, {U: [8, 138, 0]}, [cable([.55, .14, 0], .62, 'short')]),
+  'high-cable-curl': [62, {...STAND, H: [.05, 1.42, .72], P: [-.1, -.35, 1]}, {H: [.07, 1.62, .36]}, [pair(0, 1.75, 1, 1.15)], KNEES],
+  'one-arm-cable-curl': like('barbell-curl', {U: [3, 16, .04], ...REST}, {U: [8, 138, .04]}, [one([.55, .14, .2], .62)]),
+  'machine-curl': like('preacher-curl', {}, {}, [seat(), J => [slab(V.add(V.mix(J.s[0].S, J.s[0].E, .35), [-.02, -.09, -J.s[0].S[2]]), V.add(J.s[0].E, [.05, -.1, -J.s[0].E[2]]), .46, .06, 'pad', -.1), rod([.26, 0, 0], [.22, .74, 0], .025, 'frame', -.2)], bar(.24), J => [-1, 1].map(k => rod([J.s[0].E[0], J.s[0].E[1], k * .24], [J.grip[0], J.grip[1], k * .24], .016, 'frame', k * .1))]),
+  'db-preacher-curl': like('preacher-curl', {T2: [.3, .24, .1], P2: [0, -1, 1]}, {}, [MOVES['preacher-curl'][3][0], MOVES['preacher-curl'][3][1], bells('side', 1)]),
+  'seated-hammer': [36, {...SIT, t: -6, U: [-2, 6, .08]}, {U: [4, 134, .06]}, [seat(), rest(), bells('thumb')]],
+  'cross-body-hammer': like('hammer-curl', {U: [2, 8, .05, .05], U2: [0, 8, .08]}, {U: [12, 128, .05, -.75]}),
+  'incline-hammer': like('incline-curl', {}, {U: [2, 132, .06]}, [inclineBench, bells('thumb')]),
+  'preacher-hammer': like('preacher-curl', {T2: [.3, .24, .1], P2: [0, -1, 1]}, {}, [MOVES['preacher-curl'][3][0], MOVES['preacher-curl'][3][1], bells('thumb', 1)]),
+  'reverse-preacher': like('preacher-curl', {U: [48, 52, .02]}, {U: [48, 142, .02]}),
+  'cable-reverse-curl': like('reverse-curl', {U: [2, 18, 0]}, {U: [8, 126, 0]}, [cable([.55, .14, 0], .62, 'short')]),
+  'zottman-curl': like('hammer-curl', {U: [0, 8, .1]}, {U: [8, 138, .1]}, [bells()]),
+
+  'smith-incline': like('incline-bench', {H: [-.27, 1.25, .25]}, {H: [-.27, .92, .27]}, [inclineBench, rails()]),
+  'incline-machine-press': [34, {...SIT, t: -28, n: 12, H: [-.02, 1, .25], P: [-.2, -.9, 1]}, {H: [.24, 1.22, .18]}, [seat(), rest(), grips([-.42, 1.45, .3]), () => [rod([-.42, 1.45, -.3], [-.42, 1.45, .3], .02, 'frame', -.3), rod([-.42, 1.45, 0], [-.42, 0, 0], .03, 'frame', -.5)]]],
+  'incline-db-fly': [36, {...INC, G: [4, -6, 2]}, {G: [80, 62, 0]}, [inclineBench, bells('room')]],
+  'incline-cable-fly': [42, {...INC, G: [80, 62, 0]}, {G: [8, -12, 4]}, [inclineBench, pair(-.45, .3, 1, 1)]],
+  'landmine-press': [32, {...STAND, t: 6, F: [-.16, .08, .1], F2: [.18, .08, .1], H: [.2, 1.26, .15], P: [-.4, -1, .2], ...REST}, {t: 12, H: [.48, 1.62, .1]}, [J => { const from = [1.35, .04, .1], g = J.s[0].grip, n = V.unit(V.sub(from, g)), m = V.add(g, n, .16); return [rod(from, V.add(g, n, -.06), .014, 'metal', -.05), disc(m, n, .14, .05)]; }]],
+  'reverse-bench': like('bench', {H: [-.17, 1.02, .21], P: [1, -.8, .2]}, {H: [-.06, .67, .22]}),
+  'decline-push-up': [36, push(.56, 0, .25, [-1, .4, .75]), {}, [bench2(-1.2, -.84, .43)], {tilt: 2}],
+  'smith-bench': like('bench', {H: [-.14, 1.01, .25]}, {H: [-.14, .66, .27]}, [flat(), rails()]),
+  'db-fly': [34, {...SUP, G: [4, -6, 2]}, {G: [82, 64, 0]}, [flat(), bells('room')]],
+  'cable-press': [44, {...STAND, t: 10, F: [.18, .08, .1], F2: [-.2, .08, .1], H: [.16, 1.2, .3], P: [-.7, 0, 1]}, {H: [.56, 1.28, .09]}, [pair(-.6, 1.3, 1, .6)], KNEES],
+  'squeeze-press': like('db-bench', {H: [-.18, 1, .055]}, {H: [-.14, .7, .055]}, [flat(), bells('room')]),
+  'svend-press': [44, {...STAND, H: [.17, 1.2, .025], P: [-.1, -.4, 1]}, {H: [.5, 1.26, .025]}, [J => [disc(J.grip, [0, 0, 1], .1, .035)]], KNEES],
+  'wide-push-up': [38, push(.15, 0, .42, [-.3, .5, 1]), {}, [], LOW],
+  'deficit-push-up': [38, push(.15, .14, .26, [-1, .4, .75], .46), {}, [() => [-1, 1].map(k => ({pts: [[.2, .02], [.4, .02], [.2, .12], [.4, .12]].flatMap(([x, y]) => [.16, .36].map(z => ball([x, y, k * z], .01))), c: 'frame', bias: -.3}))], LOW],
+  'decline-db-press': like('decline-bench', {H: [-.1, .96, .15]}, {H: [-.02, .68, .35]}, [MOVES['decline-bench'][3][0], bells()]),
+  'decline-fly': like('decline-bench', {H: undefined, G: [4, -6, 12]}, {H: undefined, G: [82, 64, 8]}, [MOVES['decline-bench'][3][0], bells('room')]),
+  'smith-decline': like('decline-bench', {H: [-.05, .97, .25]}, {H: [-.05, .68, .27]}, [MOVES['decline-bench'][3][0], rails()]),
+  'decline-machine-press': like('chest-press', {H: [.13, .84, .25]}, {H: [.4, .72, .2]}),
+  'incline-push-up': [34, push(.15, .43, .24, [-1, .4, .6]), {}, [bench2(.06, .46, .385)], {tilt: 2}],
+
+  'one-arm-overhead': like('db-overhead-extension', {H: [-.22, 1.2, .14], T2: [.1, .06, .17], P2: [-.5, 0, 1]}, {H: [-.02, 1.53, .18]}, [seat(), rest(.02, .36), bells('room', 1)], 64),
+  'french-press': [30, {...STAND, U: [172, 300, -.1]}, {U: [176, 176, -.1]}, [easy], KNEES],
+  'db-skull-crusher': like('skull-crusher', {U: [194, 192, 0]}, {U: [194, 304, 0]}, [flat(), bells('thumb')]),
+  'incline-skull-crusher': [32, {...INC, U: [186, 184, -.05]}, {U: [186, 302, -.05]}, [inclineBench, easy]],
+  'cable-skull-crusher': like('skull-crusher', {U: [194, 306, -.05]}, {U: [194, 190, -.05]}, [flat(), cable([-1.1, .3, 0], -1.16, 'short')]),
+  'one-arm-cable-overhead': like('overhead-extension', {U: undefined, H: [-.12, 1.57, .15], P: [.7, 1, .5], ...REST}, {U: undefined, H: [.05, 1.88, .18]}, [one([-.9, 1, .1], -.95)], 62),
+  'v-bar-pushdown': like('rope-pushdown', {U: [4, 112, -.06, -.24]}, {U: [0, 10, -.06, -.24]}, [cable([.5, 1.95, 0], .6, 'v')]),
+  'one-arm-pushdown': like('bar-pushdown', {...REST}, {}, [one([.5, 1.95, .15], .6)]),
+  'tricep-kickback': like('db-row', {H: undefined, U: [-82, 2, .14]}, {H: undefined, U: [-84, -88, .3]}, [MOVES['db-row'][3][0], bells('thumb', 1)]),
+  'cable-arm-kickback': [-24, {...HINGE, t: 58, U: [-72, 14, .14], T2: [.24, .02, .13], P2: [-1, 0, .5]}, {U: [-74, -76, .3]}, [one([.7, .62, .19], .78)]],
+  'cross-cable-extension': [-38, {...STAND, H: [.2, 1.18, -.05], P: [-.7, -1, .5]}, {H: [-.02, .86, .36]}, [pair(.45, 1.85, -1, .7)], WAIST],
+  'low-dip': [26, {h: [.08, .52], t: -2, H: [-.16, .48, .2], P: [-1, .2, .1], F: [.82, .08, .1], K: [0, 1, 0], o: 60}, {h: [.1, .24], t: -4}, [bench2(-.44, -.08, .41)]],
+  'dip-machine': [-22, {...SIT, t: 4, H: [.14, .84, .25], P: [-1, .2, .2]}, {H: [.12, .5, .25]}, [seat(), rest(), J => J.s.flatMap(q => [rod(V.add(q.grip, [.06, 0, 0]), V.add(q.grip, [-.06, 0, 0]), .016, 'plate'), rod(V.add(q.grip, [-.06, 0, 0]), [-.36, .72, q.z * .25], .016, 'frame', -.1)]), () => [rod([-.36, .72, -.25], [-.36, .72, .25], .02, 'frame', -.3), rod([-.36, .72, 0], [-.36, 0, 0], .03, 'frame', -.4)]]],
+  'diamond-push-up': [30, push(.15, 0, .045, [-1, .5, .6]), {}, [], {tilt: 4}],
+  'jm-press': [30, {...SUP, H: [-.19, 1.02, .16], P: [1, .3, .25]}, {H: [-.34, .78, .16]}, [flat(), barbell(.12)]],
+  'floor-press': [30, {h: [.25, .11], t: -90, F: [.66, .08, .14], K: [0, 1, 0], H: [-.18, .63, .2], P: [.6, -.5, .8]}, {H: [-.12, .33, .24]}, [barbell(.15)]],
+  'close-db-press': like('close-bench', {H: [-.18, 1, .14]}, {H: [-.08, .68, .17]}, [flat(), bells('room')]),
+  'smith-close-bench': like('close-bench', {H: [-.12, 1.02, .15]}, {H: [-.12, .67, .15]}, [flat(), rails()]),
+  'tate-press': [36, {...SUP, H: [-.17, 1, .12], P: [0, .1, 1]}, {H: [-.14, .72, .05]}, [flat(), bells('room')]],
+  'one-arm-reverse-pushdown': like('reverse-pushdown', {...REST}, {}, [one([.5, 1.95, .15], .6)]),
+  'close-push-up': [-30, push(.15, 0, .17, [-1, .5, 0]), {}, [], {tilt: 6}],
+
+  'front-squat': [38, {...STAND, F: [0, .08, .15], K: [1, 0, .35], T: [.14, .47, .2], P: [1, -.35, .15]}, {h: [-.2, .44], t: 18, n: -8}, [barbell(.17)]],
+  'smith-squat': [38, {...STAND, h: [0, .9], t: 4, F: [.16, .08, .15], K: [1, 0, .35], ...ONBACK}, {h: [-.09, .45], t: 15, n: -6}, [rails(.17)]],
+  'db-squat': [36, {...STAND, F: [0, .08, .14], K: [1, 0, .3], ...HANG}, SQ, [bells('room')]],
+  'box-squat': [34, {...STAND, t: 4, F: [0, .08, .18], K: [1, 0, .45], ...ONBACK}, {h: [-.34, .5], t: 40, n: -18}, [barbell(.17), floorBox(-.56, .41, .32, .44)]],
+  'zercher-squat': [38, {...STAND, F: [0, .08, .17], K: [1, 0, .45], U: [36, 128, -.05, -.3]}, {h: [-.22, .44], t: 24, n: -10, U: [44, 134, -.05, -.3]}, [J => barbell(.16)({grip: V.add(V.mix(J.s[0].E, J.s[1].E, .5), [.03, .06, 0])})]],
+  'belt-squat': [38, {h: [0, 1.085], t: 4, F: [0, .25, .24], K: [1, 0, .4], T: [.36, .4, .08], P: [-.3, -1, .4]}, {h: [-.2, .64], t: 24, n: -10}, [J => { const d = [J.hip[0] + .05, J.hip[1] - .46, 0]; return [rod(V.add(J.hip, [.06, -.02, .07]), d, .006, 'wire'), rod(V.add(J.hip, [.06, -.02, -.07]), d, .006, 'wire'), rod(d, V.add(d, [0, -.08, 0]), .014), disc(V.add(d, [0, -.07, 0]), [0, 1, 0], .13, .05), ...[-1, 1].map(k => ({pts: [[-.14, .01], [.3, .01], [-.14, .16], [.3, .16]].flatMap(([x, y]) => [.17, .37].map(z => ball([x, y, k * z], .01))), c: 'frame', bias: -.5}))]; }]],
+  'single-leg-press': like('leg-press', {F2: [.5, .08, .12], K2: [0, 1, .1], o2: 0}, {}),
+  'step-up': [32, {h: [-.02, .9], t: 8, F: [.4, .44, .09], F2: [0, .08, .09], ...HANG}, {h: [.38, 1.26], t: 2, F2: [.24, .52, .09], o2: -40}, [bells('room'), floorBox(.26, .36, .4, .44)]],
+  'pistol-squat': [30, {h: [0, .915], t: 2, F2: [0, .08, .07], F: [.2, .12, .09], K: [0, 1, 0], o: 30, U: [30, 34, 0]}, {h: [-.2, .38], t: 36, n: -12, F: [.62, .4, .09], o: 75, U: [84, 86, 0]}, []],
+  'one-leg-extension': like('leg-extension', {L2: [86, 2]}, {}),
+  'reverse-nordic': [26, kneel(.07, 2, -48), {}, [() => [slab([-.5, 0], [.14, 0], .4, .04, 'pad', -.5)]]],
+  'cyclist-squat': [34, {...STAND, h: [.04, .98], F: [0, .17, .07], o: -32, K: [1, 0, .15], ...GOB}, {h: [-.1, .46], t: 14, n: -4}, [oneBell(-.04), floorBox(-.12, .11, .14, .34)]],
+  'spanish-squat': [30, {...STAND, F: [0, .08, .12], T: [.36, .36, .12], P: [-.2, -1, .3]}, {h: [-.38, .52], t: 6}, [J => J.s.map(q => rod(V.add(q.N, [-.05, -.03, 0]), [.72, .46, 0], .012, 'plate', -.05)), () => [rod([.74, 0, 0], [.74, 1.1, 0], .03, 'frame', -.3)]]],
+  'cable-knee-raise': [30, {...STAND, F: null, L: [-22, -34], F2: [0, .08, .095], T: [.04, .05, .17], P: [-.3, 0, 1]}, {L: [92, 8]}, [strap([-.72, .14, .1])]],
+  'cable-adduction': [64, {...STAND, F: null, L: [0, 0, .5, .5], F2: [0, .08, .095], T: [.03, .05, .17], P: [-.3, 0, 1]}, {L: [12, 12, -.22, -.22]}, [strap([.0, .14, .95])]],
+  'sumo-leg-press': like('leg-press', {F: [.55, .9, .32], K: [-.4, 1, .9]}, {F: [.28, .64, .32]}, null, 40, {tilt: 16}),
+  'sumo-deadlift': [52, {h: [-.14, .52], t: 54, n: -26, F: [0, .08, .36], K: [.6, 0, 1], H: [.12, .23, .1], P: [-.5, 0, 1]}, {h: [0, .85], t: 0, n: 0, H: [.13, .76, .12]}, [barbell(.19)]],
+  'side-lunge': [64, {h: [0, .915, 0], t: 2, F: [0, .08, .1], F2: [0, .08, .1], K: [1, 0, .3], U: [10, 12, -.05]}, {h: [-.14, .55, .46], t: 30, n: -10, F: [0, .08, .6], U: [4, 6, -.05]}, [bells('room')]],
+  'cossack-squat': [66, {h: [0, .79, 0], t: 4, F: [0, .08, .46], F2: [0, .08, .46], K: [1, 0, .5], ...CROSS}, {h: [-.14, .42, .36], t: 26, n: -10}, []],
+  'lying-adduction': [0, {...SIDE, L: [140, 62, 0, -.3], L2: [90, 90, .03, .03]}, {L2: [90, 90, -.36, -.36]}, [], {...ROLL, behind: 1}],
+
+  'db-rdl': like('rdl', {H: [.13, .82, .2]}, {H: [.12, .46, .2]}, [bells()]),
+  'single-leg-rdl': [-28, {h: [0, .915], t: 2, L: [0, -6], F2: [0, .08, .095], U: [6, 8, .04]}, {h: [-.08, .9], t: 78, n: -28, L: [-82, -84], U: [0, 2, .04]}, [bells()]],
+  'stiff-leg-deadlift': [-28, {...STAND, K: [1, 0, .05], H: [.13, .82, .22], P: [-1, 0, .2]}, {h: [-.2, .9], t: 92, n: -34, H: [.13, .37, .22]}, [barbell(.19)]],
+  'standing-curl': [-26, {h: [-.02, .9], t: 16, n: -8, L: [0, -6], F2: [0, .08, .095], H: [.46, 1.1, .18], P: [-.3, -1, .3]}, {L: [-4, -108]}, [() => [rod([.5, 0, 0], [.5, 1.3, 0], .03, 'frame', -.3), rod([.5, 1.12, -.24], [.5, 1.12, .24], .016), slab([.17, .46], [.17, .74], .36, .06, 'pad', -.1), rod([.2, .6, 0], [.5, .6, 0], .022, 'frame', -.3)], J => { const q = J.s[0], p = V.add(V.mix(q.N, q.A, .9), V.off([-1, .3, 0], V.unit(V.sub(q.A, q.N))), .07); return [{pts: [ball([p[0], p[1], .02], .042), ball([p[0], p[1], .2], .042)], c: 'pad', bias: .02}]; }]],
+  'cable-leg-curl': [-26, {h: [-.02, .9], t: 16, n: -8, L: [0, -6], F2: [0, .08, .095], H: [.5, 1.08, .14], P: [-.3, -1, .3]}, {L: [-4, -106]}, [strap([.62, .14, .095])]],
+  'ball-curl': [20, {h: [.2, .36], t: -121, n: 34, F: [1, .5, .08], K: [0, 1, 0], o: 80, U: [84, 86, .3]}, {h: [.17, .43], t: -133, F: [.6, .52, .08]}, [J => [{pts: [ball([J.s[0].A[0] + .02, .22, 0], .2)], c: 'plate', bias: -.3}]], {tilt: 6}],
+  'glute-ham-raise': [-22, p => ({...kneel(.78, 84, 6)(p), n: -10}), {}, [() => [slab([.02, .7], [.16, .7], .34, .1, 'pad', -.2), rod([.06, 0, 0], [.06, .66, 0], .03, 'frame', -.3), roller([-.4, .87], .2, .042), slab([-.58, .68], [-.58, .92], .36, .03, 'plate', -.3), rod([-.5, 0, 0], [-.5, .7, 0], .025, 'frame', -.3), rod([-.6, .02, 0], [.2, .02, 0], .022, 'frame', -.4)]]],
+  'kettlebell-swing': [-30, {h: [-.24, .82], t: 62, n: -26, F: [0, .08, .18], K: [1, 0, .3], U: [-24, -28, -.3, -.3]}, {h: [0, .915], t: -3, n: 0, U: [78, 84, -.3, -.3]}, [kettle]],
+  'glute-bridge': [20, {h: [.25, .12], t: -90, n: 18, F: [.66, .08, .13], K: [0, 1, .1], U: [88, 90, .25]}, {h: [.2, .38], t: -124, n: 38}, [], {tilt: 6}],
+  'one-leg-hip-thrust': like('hip-thrust', {T: [-.06, .42, .5], P: [0, -1, .5], F2: null, L2: [128, 70]}, {L2: [88, 84]}, [MOVES['hip-thrust'][3][0]], 30, {tilt: 4}),
+  'machine-hip-thrust': like('hip-thrust', {}, {}, [MOVES['hip-thrust'][3][0], J => { const p = J.body(.15, .02); return [roller(p, .24, .055, .05), ...[-1, 1].map(k => rod([p[0], p[1], k * .27], [-.5, .16, k * .3], .018, 'frame', k * .1)), rod([-.5, .16, -.3], [-.5, .16, .3], .02, 'frame', -.4)]; }], 30),
+  'cable-pull-through': [-26, {h: [-.25, .85], t: 64, n: -26, F: [0, .08, .17], K: [1, 0, .2], H: [-.02, .62, .05], P: [-.3, -.3, 1]}, {h: [0, .915], t: -3, n: 0, H: [.14, .84, .05]}, [cable([-.9, .16, 0], -.97, 'rope')]],
+  'donkey-kick': [-24, {...QUAD}, {L: [-96, -188, 0, 0]}, []],
+  'high-step-up': [-28, {h: [-.12, .9], t: 24, n: -8, F: [.34, .6, .09], F2: [-.06, .08, .09], ...HANG}, {h: [.3, 1.42], t: 4, n: 0, F2: [.12, .74, .09], o2: -40}, [bells('room'), floorBox(.2, .52, .4, .44)]],
+  'curtsy-lunge': [-40, {...STAND, F: [0, .08, .09], F2: [0, .08, .09], ...HANG}, {h: [-.14, .56], t: 16, n: -6, F2: [-.48, .17, -.3], o2: -62}, [bells('room')]],
+  'frog-pump': [34, {h: [.25, .12], t: -90, n: 18, F: [.6, .1, .03], K: [0, .55, 1], U: [88, 90, .25]}, {h: [.2, .36], t: -122, n: 36}, [], {tilt: 8}],
+  'band-abduction': [54, {h: [0, .5], t: 6, L: [84, 4, .06, 0], ...CROSS}, {L: [84, 4, .8, .12]}, [bench2(-.34, .16, .385), kneeband]],
+  'band-walk': [56, {h: [-.16, .7, 0], t: 24, n: -10, F: [0, .08, .12], F2: [0, .08, .12], K: [1, 0, .2], ...CROSS}, {h: [-.16, .68, .17], F: [0, .08, .46]}, [ankleband]],
+  'side-lying-raise': [0, {...SIDE, L: [90, 90, .03, .03], L2: [90, 90, .03, .03]}, {L: [90, 90, .75, .75]}, [], ROLL],
+  'clamshell': [0, {...SIDE, L: [136, 44, .03, .03], L2: [136, 44, .03, .03]}, {L: [130, 44, .8, -.72]}, [], ROLL],
+  'fire-hydrant': [-52, {...QUAD}, {L: [8, -88, 2.2, .1]}, [], {tilt: 14}],
+  'side-step-up': [62, {h: [0, .9, 0], t: 6, F: [0, .44, .32], F2: [0, .08, .09], ...HANG}, {h: [0, 1.27, .28], t: 2, F2: [.02, .5, -.14], o2: -30}, [bells('room'), () => [{pts: [[-.18, .01], [.24, .01], [-.18, .35], [.24, .35]].flatMap(([x, y]) => [.19, .55].map(z => ball([x, y, z], .01))), c: 'frame', bias: -.3}]]],
+
+  'smith-calf': like('standing-calf', {...ONBACK}, {}, [block, rails()]),
+  'barbell-calf': like('standing-calf', {...ONBACK}, {}, [block, barbell()]),
+  'db-calf': like('standing-calf', {T: undefined, ...HANG}, {}, [block, bells('room')]),
+  'one-leg-calf': like('standing-calf', {T: undefined, F2: null, L2: [6, -84], ...HANG, U2: null, H2: [.42, 1.34, .2], P2: [-.2, -1, .3]}, {H2: [.42, 1.34, .2]}, [block, bells('room', 1), () => [rod([.46, 0, -.2], [.46, 1.7, -.2], .022, 'frame', -.3)]]),
+  'donkey-calf': [-26, {h: [0, .99], t: 84, n: -18, F: [0, .14, .1], o: 18, H: [.5, .72, .18], P: [-.4, -.5, .4]}, {h: [0, 1.12], F: [.03, .275, .1], o: -38}, [block, J => { const p = J.body(-.15, .04); return [roller(p, .18, .05), rod([p[0], p[1], 0], [-.45, p[1] + .1, 0], .02, 'frame', -.1), rod([-.45, 0, 0], [-.45, 1.4, 0], .028, 'frame', -.4)]; }, () => [rod([.52, .69, -.26], [.52, .69, .26], .018), rod([.52, 0, 0], [.52, .69, 0], .025, 'frame', -.3)]]],
+  'hack-calf': like('hack-squat', {F: [.38, .28, .13], o: 52, h: [-.01, 1.02], K: [1, .5, 0]}, {F: [.33, .38, .13], o: 2, h: [-.06, 1.12]}, null, -24),
+  'barbell-seated-calf': like('db-seated-calf', {H: [.3, .67, .24]}, {H: [.3, .78, .24]}, [MOVES['db-seated-calf'][3][0], MOVES['db-seated-calf'][3][1], onKnees(.13)]),
+  'smith-seated-calf': like('db-seated-calf', {H: [.3, .67, .24]}, {H: [.3, .78, .24]}, [MOVES['db-seated-calf'][3][0], MOVES['db-seated-calf'][3][1], onKnees(.13, .5)]),
+  'one-leg-seated-calf': like('db-seated-calf', {F2: [.28, .08, .13], o2: 0, T2: [.24, .04, .13], P2: [-1, 0, .4]}, {}, [MOVES['db-seated-calf'][3][0], MOVES['db-seated-calf'][3][1], J => bell(V.add(J.s[0].N, [-.08, .1, 0]), [1, 0, 0], .05)]),
+  'bent-knee-calf': like('standing-calf', {h: [-.09, .92], t: 8, K: [1, 0, .1]}, {h: [-.06, 1.05]}),
+  'bent-press-calf': like('press-calf', {F: [.44, .8, .12], K: [-.3, 1, .15]}, {}, null, -36, {tilt: -8})
+});
+
 const INK = {skin: ['#e6eaf1', '#c3cbd8'], off: ['#dbe1ea', '#b7c0cf'], help: ['#cfe4ff', '#9cc6ff'], on: ['#5aa9ff', '#0a5cf0'], metal: ['#a9b2c1', '#79849a'], plate: ['#7d879a', '#4d576a'], pad: ['#8e98aa', '#626d81'], frame: ['#d3d9e3', '#b5becc'], wire: ['#9aa4b5', '#9aa4b5']};
 const CIRCLE = Array.from({length: 20}, (_, i) => [Math.cos(i * 18 * RAD), Math.sin(i * 18 * RAD)]);
 const blend = (a, b, k) => typeof a === 'number' ? a + ((b ?? a) - a) * k : Array.isArray(a) ? a.map((v, i) => v + ((b?.[i] ?? v) - v) * k) : a;
@@ -948,7 +1292,8 @@ function scene(id, k) {
   const ex = EX[id], turn = MOVES[id][0] * RAD, tilt = (MOVES[id][4]?.tilt ?? 11) * RAD, [s, c, st, ct] = [Math.sin(turn), Math.cos(turn), Math.sin(tilt), Math.cos(tilt)];
   VIEW = [s * ct, st, c * ct];
   const J = pose(id, k), role = m => ex.main.includes(m) ? 'on' : ex.help.includes(m) ? 'help' : 'off';
-  const see = ([x, y, z, r]) => { const d = z * c + x * s; return [x * c - z * s, -(y * ct - d * st), r, d * ct + y * st]; };
+  const {roll, behind} = MOVES[id][4] ?? {};   // on its side: what was the near side is up
+  const see = ([x, y, z, r]) => { if (roll) [y, z] = [z + roll, behind ? -y : y]; const d = z * c + x * s; return [x * c - z * s, -(y * ct - d * st), r, d * ct + y * st]; };
   return [...person(J, role), ...MOVES[id][3].flatMap(f => f(J))].map(q => { const pts = q.pts.map(see); return {...q, pts, face: q.face?.map(see), deep: pts.reduce((a, p) => a + p[3], 0) / pts.length + (q.bias || 0)}; }).sort((a, b) => a.deep - b.deep);
 }
 function outline(pts) {
@@ -1386,7 +1731,8 @@ function drawGym() {
   $('gchips').innerHTML = s.m.map(m => `<button data-m="${m}" class="${done.has(m) ? 'done' : ''}" aria-pressed="${gonly === m}">${done.has(m) ? tick : ''}${MUSCLE[m]}</button>`).join('');
   // Muscles still to do come first; finished ones drop to the bottom
   const order = [...s.m].sort((a, b) => done.has(a) - done.has(b));
-  const html = order.filter(m => !gonly || m === gonly).map(m => `<h2>${MUSCLE[m]}${done.has(m) ? `<span>${tick}Done</span>` : ''}</h2><div class="rail" data-m="${m}">` + Object.values(EX).filter(e => gonly ? e.main.includes(m) : e.main[0] === m).map(e => {
+  const known = {}; for (const l of lifts()) if (l.session !== g.session) known[l.ex] = l.at;   // the ones you've done before come first, latest first
+  const html = order.filter(m => !gonly || m === gonly).map(m => [m, Object.values(EX).filter(e => gonly ? e.main.includes(m) : e.main[0] === m).sort((a, b) => (known[b.id] ?? '').localeCompare(known[a.id] ?? ''))]).map(([m, all]) => `<h2>${MUSCLE[m]}<span${done.has(m) ? '' : ' class="count"'}>${done.has(m) ? `${tick}Done` : `${all.length} exercises`}</span></h2><div class="rail" data-m="${m}">` + all.map(e => {
     const now = mine.find(l => l.ex === e.id), old = now ?? before(e.id, {session: g.session, at: g.at});
     return `<button class="move" data-ex="${e.id}"><canvas data-move="${e.id}" aria-hidden="true"></canvas><b>${esc(e.name)}</b>${old ? `<small${now ? ' class="yes"' : ''}>${now ? tick : ''}${esc(lb(old.weight, e))}, ${plural(old.reps, 'rep')}${now ? '' : ' last time'}</small>` : ''}</button>`;
   }).join('') + '</div>').join('');
@@ -1420,7 +1766,7 @@ function animate() {
     gmoving = requestAnimationFrame(go);
     if (now - drawn < 30) return;
     drawn = now;
-    for (const c of document.querySelectorAll('#gwork canvas')) { const b = c.getBoundingClientRect(); if (b.width && b.right > 0 && b.left < innerWidth && b.bottom > 0 && b.top < innerHeight) sketch(c, c.dataset.move, beat(now)); }
+    for (const c of document.querySelectorAll('#gwork canvas')) { const b = c.getBoundingClientRect(); if (b.width && b.right > -60 && b.left < innerWidth + 60 && b.bottom > -60 && b.top < innerHeight + 60) sketch(c, c.dataset.move, beat(now)); else if (c.width > 1) c.width = 1; }   // out of sight, a drawing gives its memory back
   };
   gmoving = requestAnimationFrame(go);
 }
