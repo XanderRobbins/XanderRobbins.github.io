@@ -69,7 +69,8 @@ section { margin-top: 34px; }
 .note { color: var(--soft); }
 section .note { margin-top: 4px; font-size: 15px; }
 
-#orb { display: block; width: 100%; max-width: 400px; margin: 2px auto 0; padding: 0; overflow: visible; }
+#ball { position: relative; max-width: 400px; margin-top: 2px; padding: 0; }
+#orb { display: block; width: 100%; overflow: visible; }
 #grip { pointer-events: stroke; touch-action: none; cursor: grab; }
 #grip:active { cursor: grabbing; }
 #orb text { pointer-events: none; text-anchor: middle; font-weight: 700; }
@@ -133,10 +134,10 @@ dd { margin: 0; font-weight: 600; text-align: right; }
 
 nav { position: fixed; inset: auto 0 0; display: flex; justify-content: center; gap: 10px; padding: 0 16px max(env(safe-area-inset-bottom), 16px); pointer-events: none; }
 nav > * { pointer-events: auto; border-radius: 32px; height: 62px; }
-nav .seg { width: 252px; border-radius: 32px; padding: 5px; }
-nav .seg button { min-height: 0; border-radius: 27px; }
+nav .seg { width: 100%; max-width: 380px; border-radius: 32px; padding: 5px; }
+nav .seg button { flex: 1 1 auto; min-height: 0; border-radius: 27px; }
 nav .seg [aria-pressed=true] { color: var(--blue); background: rgba(255,255,255,.9); }
-#add { flex: none; width: 62px; padding: 0; display: grid; place-items: center; }
+#add { position: absolute; top: 4px; right: 20px; width: 56px; height: 56px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
 #add .i { width: 28px; height: 28px; }
 
 dialog { width: 100%; max-width: 560px; height: calc(100% - env(safe-area-inset-top) - 16px); max-height: none; margin: calc(env(safe-area-inset-top) + 16px) auto 0; padding: 0; border: 0; border-radius: 34px 34px 0 0; color: var(--ink); background: radial-gradient(100% 260px at 50% 0, #edf3ff, transparent 75%), #fff; overflow-y: auto; overscroll-behavior: contain; }
@@ -282,6 +283,29 @@ dialog[open] { animation: up .42s var(--ease); }
 .lifts dd small { display: block; font-size: 14px; font-weight: 500; color: var(--soft); }
 #act { flex: 1; max-width: 520px; padding: 0 20px; font-size: 17px; font-weight: 600; }
 #act:disabled { opacity: 1; color: var(--faint); background: linear-gradient(180deg, #fff, #eceff4); box-shadow: inset 0 1px 1px #fff, 0 8px 20px -8px rgba(40,56,92,.2); }
+#checks { background: radial-gradient(100% 340px at 50% 0, #e9f1ff, transparent 74%), #fff; }
+#kedit { color: var(--blue); font-weight: 600; }
+#kweek { display: flex; justify-content: space-between; margin-top: 14px; }
+#kweek button { width: 44px; padding: 0; font-size: 13px; font-weight: 600; color: var(--soft); }
+#kweek i { position: relative; display: block; width: 40px; height: 40px; margin: 0 auto 6px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 38% 28%, #fff, #f6f8fb 62%, #d9dfe9); box-shadow: inset 0 0 0 1px rgba(150,162,186,.4), 0 6px 12px -5px rgba(40,56,92,.3); }
+#kweek u { position: absolute; inset: auto 0 0; background: linear-gradient(180deg, #4fa4ff, var(--blue)); transition: height .7s var(--ease); }
+#kweek svg { position: absolute; inset: 9px; color: #fff; stroke-width: 3; opacity: 0; transition: opacity .3s .3s; }
+#kweek .full svg { opacity: 1; }
+#kweek [aria-pressed=true] { color: var(--blue); }
+#kweek [aria-pressed=true] i { outline: 2px solid var(--blue); outline-offset: 2px; }
+#krows { display: grid; gap: 12px; margin-top: 24px; }
+.chk { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 14px; width: 100%; min-height: 68px; padding: 10px 18px 10px 16px; border-radius: 28px; text-align: left; }
+.chk i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: #fff; background: #fff; box-shadow: inset 0 0 0 2px #c3cad6; transition: background .25s, box-shadow .25s; }
+.chk i svg { stroke-width: 3; stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .3s var(--ease); }
+.chk[aria-checked=true] i { background: linear-gradient(180deg, #4b9dff, #0a66ff); box-shadow: 0 6px 12px -4px rgba(10,102,255,.5); }
+.chk[aria-checked=true] i svg { stroke-dashoffset: 0; }
+.chk b { font-size: 18px; line-height: 1.25; font-weight: 600; overflow-wrap: anywhere; transition: color .25s; }
+.chk[aria-checked=true] b { color: var(--soft); }
+.chk small { font-size: 15px; color: var(--soft); white-space: nowrap; }
+#krows .line button { width: 44px; padding: 0; display: grid; place-items: center; color: var(--soft); }
+#kadd { margin-top: 12px; }
+#kideas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+#kideas button { min-height: 44px; padding: 0 14px; border-radius: 22px; background: rgba(226,231,239,.8); font-size: 15px; font-weight: 600; color: var(--soft); }
 #toast { position: fixed; inset: auto 16px calc(max(env(safe-area-inset-bottom), 16px) + 74px); max-width: 360px; margin: auto; display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 4px 8px 4px 20px; border-radius: 26px; font-weight: 600; }
 #toast button { color: var(--blue); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -299,6 +323,7 @@ dialog[open] { animation: up .42s var(--ease); }
     <button class="round glass" id="gear" aria-label="Goals and settings"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg></button>
   </div>
 
+  <div id="ball">
   <svg id="orb" viewBox="0 0 360 366" role="img">
     <defs>
       <radialGradient id="gGlass" cx=".38" cy=".28" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".62" stop-color="#f6f8fb"/><stop offset="1" stop-color="#d9dfe9"/></radialGradient>
@@ -332,6 +357,8 @@ dialog[open] { animation: up .42s var(--ease); }
     <g id="dots"></g>
     <circle id="grip" cx="180" cy="180" r="116" fill="none" stroke="#fff" stroke-opacity="0" stroke-width="64"/>
   </svg>
+  <button class="glass blue" id="add" aria-label="Add meal"><svg class="i" viewBox="0 0 24 24"><path d="M12 5.500v13M5.500 12h13"/></svg></button>
+  </div>
 
   <div class="seg" id="kind" role="group" aria-label="Kind of day"><button data-k="gym">Gym day</button><button data-k="rest">Rest day</button></div>
 
@@ -390,9 +417,15 @@ dialog[open] { animation: up .42s var(--ease); }
   </div>
 </main>
 
+<main id="checks" hidden>
+  <div class="bar"><h1>Checklist<small id="ksub" role="status"></small></h1><button id="kedit">Edit</button></div>
+  <div id="kweek" role="group" aria-label="Last 7 days"></div>
+  <div id="krows"></div>
+  <div><div class="line" id="kadd"><input id="knew" autocomplete="off" maxlength="60" enterkeyhint="done" aria-label="New checklist item" placeholder="Add something to do every day"><button id="kgo">Add</button></div><div id="kideas" role="group" aria-label="Ideas"></div></div>
+</main>
+
 <nav>
-  <div class="seg glass" id="tabs"><button data-v="today">Today</button><button data-v="trends">Trends</button><button data-v="gym">Gym</button></div>
-  <button class="glass blue" id="add" aria-label="Add meal"><svg class="i" viewBox="0 0 24 24"><path d="M12 5.500v13M5.500 12h13"/></svg></button>
+  <div class="seg glass" id="tabs"><button data-v="today">Today</button><button data-v="trends">Trends</button><button data-v="gym">Gym</button><button data-v="checks">Checklist</button></div>
   <button class="glass" id="act" hidden></button>
 </nav>
 
@@ -453,7 +486,7 @@ dialog[open] { animation: up .42s var(--ease); }
 <dialog id="csheet" aria-labelledby="ctitle">
   <div class="head"><button id="cno">Not now</button><h2 id="ctitle">Back up to your server?</h2><button id="cyes">Connect</button></div>
   <div class="body">
-    <p class="note">This keeps a second copy of your meals and workouts on your home server, and lets photos be read. You only need to do it once.</p>
+    <p class="note">This keeps a second copy of your meals, workouts and checklist on your home server, and lets photos be read. You only need to do it once.</p>
     <p id="chost"></p>
     <p class="note" id="cstate" role="status"></p>
     <button class="wide glass blue" id="cgo">Connect</button>
@@ -523,7 +556,8 @@ function put(rec) {
 }
 
 let syncing = null, trouble = '';
-let takesLifts = false;   // an older server refuses the whole batch over one lift, so wait until it says it knows them
+let takesLifts = false, takesChecks = false;   // an older server refuses the whole batch over one record it doesn't know, so wait until it says it knows them
+const KNOWN = r => r.kind === 'lift' ? takesLifts : r.kind === 'checklist' || r.kind === 'ticks' ? takesChecks : true;
 async function call(path, body, signal) {
   if (!store.host) throw {code: 'no_server'};
   let res;
@@ -534,7 +568,7 @@ async function call(path, body, signal) {
   return data;
 }
 async function syncOnce() {
-  const sent = store.dirty.map(id => store.recs[id]).filter(r => r && (takesLifts || r.kind !== 'lift')).slice(0, 500);
+  const sent = store.dirty.map(id => store.recs[id]).filter(r => r && KNOWN(r)).slice(0, 500);
   const got = await call('sync', {epoch: store.epoch, since: store.cursor, changes: sent}, AbortSignal.timeout(10000));
   const done = new Set(sent.filter(r => store.recs[r.id].updated === r.updated).map(r => r.id));
   store.dirty = store.dirty.filter(id => !done.has(id));
@@ -542,8 +576,8 @@ async function syncOnce() {
   // The server's database was replaced: send it everything this phone has
   const fresh = store.epoch && store.epoch !== got.epoch;
   if (fresh) store.dirty = Object.keys(store.recs);
-  const learned = got.lifts && !takesLifts;
-  takesLifts = !!got.lifts;
+  const learned = (got.lifts && !takesLifts) || (got.checks && !takesChecks);
+  takesLifts = !!got.lifts; takesChecks = !!got.checks;
   store.epoch = got.epoch; store.cursor = got.cursor; store.synced = Date.now();
   keep();
   if (fresh || (store.dirty.length && (learned || sent.length))) await syncOnce();
@@ -1565,10 +1599,10 @@ function drawState() {
     : store.synced ? `Synced ${new Date(store.synced).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'})}.` : 'Connecting…';
 }
 function draw() {
-  $('today').hidden = view !== 'today'; $('trends').hidden = view !== 'trends'; $('gym').hidden = view !== 'gym'; press('tabs', 'v', view);
+  $('today').hidden = view !== 'today'; $('trends').hidden = view !== 'trends'; $('gym').hidden = view !== 'gym'; $('checks').hidden = view !== 'checks'; press('tabs', 'v', view);
   const busy = view === 'gym' && !!live()?.open;
-  $('tabs').hidden = busy; $('act').hidden = !busy; $('add').hidden = view === 'gym';
-  ({today: drawToday, trends: drawTrends, gym: drawGym})[view]();
+  $('tabs').hidden = busy; $('act').hidden = !busy;
+  ({today: drawToday, trends: drawTrends, gym: drawGym, checks: drawChecks})[view]();
   drawState();
 }
 const openDay = d => { day = d === today() ? null : d; view = 'today'; draw(); $('today').scrollTop = 0; };
@@ -1866,6 +1900,68 @@ $('wdel').onclick = () => {
   toast('Workout deleted', () => list.forEach(put));
 };
 
+/* Checklist. One record holds the list, and one record a day holds what was ticked.
+   Each item knows the days it was on the list, so changing the list leaves past days as they were. */
+const STARTERS = [['sleep', 'Sleep 8 hours'], ['creatine', 'Creatine'], ['vitamins', 'Vitamins']];
+const IDEAS = ['Drink water', 'Walk 10,000 steps', 'Stretch', 'Weigh in', 'Meal prep', 'Read', 'Meditate', 'No phone in bed'];
+let kday = null, kediting = false, krows = '', kweek = '';   // kday: null follows the current day past midnight
+const ticks = d => new Set(store.recs[`ticks-${d}`]?.done ?? []);
+// The starter list is only saved once it's edited, so a new phone can't replace the list on the server
+const checklist = () => store.recs.checklist?.items ?? (from => STARTERS.map(([id, name]) => ({id, name, from, until: ''})))(Object.keys(store.recs).filter(k => k.startsWith('ticks-')).map(k => k.slice(6)).sort()[0] ?? today());
+const itemsOn = d => checklist().filter(i => i.from <= d && (!i.until || d < i.until));
+const tryPut = rec => { try { put(rec); return true; } catch { toast('This phone’s storage is full, so that didn’t save.'); } };
+const keepList = items => tryPut({id: 'checklist', kind: 'checklist', items: items.slice(-200)});
+function runOf(id) { let d = today(), n = 0; if (!ticks(d).has(id)) d = shift(d, -1); for (; ticks(d).has(id); d = shift(d, -1)) n++; return n; }
+
+function drawChecks() {
+  const cur = kday ?? today(), items = itemsOn(cur), did = ticks(cur), n = items.filter(i => did.has(i.id)).length;
+  const name = cur === today() ? 'Today' : cur === shift(today(), -1) ? 'Yesterday' : say(cur, {weekday: 'long'});
+  $('ksub').textContent = !items.length ? `${name}, nothing on the list` : n === items.length ? `${name}, all done` : `${name}, ${n} of ${items.length} done`;
+  $('kedit').textContent = kediting ? 'Done' : 'Edit'; $('kedit').hidden = !kediting && !items.length;
+  // Built only when the list or the days change, so ticks and levels can animate
+  const days = Array.from({length: 7}, (_, i) => shift(today(), i - 6));
+  const week = days.map(d => `<button data-d="${d}"><i><u style="height:0"></u>${tick}</i>${esc(say(d, {weekday: 'short'}))}</button>`).join('');
+  if (week !== kweek) $('kweek').innerHTML = kweek = week;
+  for (const b of $('kweek').children) {
+    const d = b.dataset.d, l = itemsOn(d), t = ticks(d), k = l.filter(i => t.has(i.id)).length;
+    b.disabled = !l.length; b.classList.toggle('full', !!l.length && k === l.length); b.setAttribute('aria-pressed', d === cur);
+    b.setAttribute('aria-label', `${say(d, {weekday: 'long', month: 'long', day: 'numeric'})}: ${k} of ${l.length} done`);
+    b.querySelector('u').style.height = `${l.length ? k / l.length * 100 : 0}%`;
+  }
+  const html = items.map(i => kediting
+    ? `<div class="line" data-id="${esc(i.id)}"><input value="${esc(i.name)}" maxlength="60" autocomplete="off" aria-label="Name"><button aria-label="Remove ${esc(i.name)}"><svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>`
+    : `<button class="chk glass" role="checkbox" data-id="${esc(i.id)}"><i>${tick}</i><b>${esc(i.name)}</b><small></small></button>`).join('');
+  if (html !== krows) $('krows').innerHTML = krows = html;
+  if (!kediting) for (const b of $('krows').children) { const run = runOf(b.dataset.id); b.setAttribute('aria-checked', did.has(b.dataset.id)); b.querySelector('small').textContent = run > 1 ? `${run} days in a row` : ''; }
+  $('kadd').hidden = kediting;
+  const have = new Set(items.map(i => i.name.toLowerCase()));
+  $('kideas').hidden = kediting;
+  $('kideas').innerHTML = IDEAS.filter(x => !have.has(x.toLowerCase())).map(x => `<button>${esc(x)}</button>`).join('');
+}
+function addCheck(name) {
+  name = name.trim(); if (!name) return;
+  const cur = kday ?? today();
+  if (itemsOn(cur).some(i => i.name.toLowerCase() === name.toLowerCase())) { toast(`${name} is already on your list`); return; }
+  if (keepList([...checklist(), {id: crypto.randomUUID(), name, from: cur, until: ''}])) $('knew').value = '';
+}
+// Names typed while editing
+const typed = () => { const names = Object.fromEntries([...$('krows').querySelectorAll('.line')].map(x => [x.dataset.id, x.firstElementChild.value.trim()])); return checklist().map(i => names[i.id] ? {...i, name: names[i.id]} : i); };
+$('krows').onclick = e => {
+  const id = e.target.closest('[data-id]')?.dataset.id, cur = kday ?? today(); if (!id) return;
+  if (!kediting) { const s = ticks(cur); s.has(id) ? s.delete(id) : s.add(id); tryPut({id: `ticks-${cur}`, kind: 'ticks', done: [...s]}); return; }
+  if (!e.target.closest('button')) return;
+  const was = typed(), i = was.find(x => x.id === id);
+  if (keepList(i.from < today() ? was.map(x => x === i ? {...x, until: today()} : x) : was.filter(x => x !== i))) toast(`${i.name} removed`, () => keepList(was));
+};
+$('kedit').onclick = () => {
+  if (kediting) { const next = typed(); if (JSON.stringify(next) !== JSON.stringify(checklist()) && !keepList(next)) return; }
+  kediting = !kediting; kday = null; draw();
+};
+$('kweek').onclick = e => { const d = e.target.closest('button')?.dataset.d; if (d && !kediting) { kday = d === today() ? null : d; draw(); } };
+$('kgo').onclick = () => addCheck($('knew').value);
+$('knew').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addCheck($('knew').value); } };
+$('kideas').onclick = e => { if (e.target.closest('button')) addCheck(e.target.textContent); };
+
 /* Settings sheet */
 function openSettings() {
   $('gcal').value = goals().cal || ''; $('gpro').value = goals().protein || ''; $('grest').value = goals().rest || ''; $('host').value = store.host;
@@ -1913,8 +2009,8 @@ for (const box of [$('sheet'), $('wsheet'), $('gsheet'), $('psheet'), $('csheet'
 }
 
 /* Navigation */
-$('add').onclick = () => { if (view === 'trends') day = null; openSheet(); };
-$('tabs').onclick = e => { const v = e.target.dataset.v; if (!v) return; if (v === 'today') openDay(today()); else { view = v; picked = null; draw(); $(v).scrollTop = 0; } };
+$('add').onclick = () => openSheet();
+$('tabs').onclick = e => { const v = e.target.dataset.v; if (!v) return; if (v === 'today') openDay(today()); else { view = v; picked = kday = null; kediting = false; draw(); $(v).scrollTop = 0; } };
 $('prev').onclick = () => openDay(shift(day ?? today(), -1));
 $('next').onclick = () => openDay(shift(day ?? today(), 1));
 $('list').onclick = e => { const m = store.recs[e.target.closest('.row')?.dataset.id]; if (m) openSheet(m); };
@@ -1931,12 +2027,12 @@ async function refresh() {
   try {
     const seen = new Date((await fetch('./', {method: 'HEAD', cache: 'no-store'})).headers.get('last-modified')).getTime();
     if (!(seen > new Date(document.lastModified).getTime() + 1000) || sessionStorage.getItem('tried') === String(seen)) return;
-    if (document.querySelector('dialog[open]') || live()?.ex || syncing) return;
+    if (document.querySelector('dialog[open]') || live()?.ex || syncing || kediting || $('knew').value) return;
     sessionStorage.setItem('tried', seen); location.reload();
   } catch {}
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { draw(); refresh(); sync(); } });
-setInterval(() => { if (document.hidden) return; if (view === 'today') draw(); if (store.dirty.length) sync(); }, 60000);
+setInterval(() => { if (document.hidden) return; if (view === 'today' || view === 'checks') draw(); if (store.dirty.length) sync(); }, 60000);
 
 if (live()?.open) { view = 'gym'; loadLift(); }
 draw(); sync();
