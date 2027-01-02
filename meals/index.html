@@ -229,7 +229,7 @@ dialog[open] { animation: up .42s var(--ease); }
 #chost { font-weight: 600; overflow-wrap: anywhere; }
 .chart u { position: absolute; inset-inline: 0; height: 2px; border-radius: 1px; background: var(--ink); opacity: .55; }
 .chart button { position: relative; }
-#gmoreold { display: block; margin: 6px auto 0; font-weight: 600; color: var(--blue); }
+#gmoreold, #gmorelifts { display: block; margin: 6px auto 0; font-weight: 600; color: var(--blue); }
 #gstages { margin-top: 6px; }
 #gstages .i, #gchips .i, #glist .i { width: 16px; height: 16px; margin-right: 4px; stroke-width: 3; vertical-align: -2px; }
 #gstages .i { color: var(--blue); }
@@ -266,6 +266,16 @@ dialog[open] { animation: up .42s var(--ease); }
 #gdo { display: grid; gap: 12px; }
 #ghow { font-size: 15px; color: var(--soft); text-align: center; text-wrap: balance; }
 #glast { font-weight: 600; text-align: center; }
+#gbase { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 20px; align-items: center; gap: 8px; width: 100%; min-height: 64px; padding: 10px 12px 10px 18px; border-radius: 24px; text-align: left; font-size: 14px; line-height: 1.3; color: var(--soft); }
+#gbase b { display: block; font-size: 17px; color: var(--ink); white-space: nowrap; }
+#gbase .i { color: var(--faint); }
+#gcmp { font-weight: 600; text-align: center; }
+#gcmp.up { color: var(--blue); }
+.badge { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 9px; background: var(--blue); color: #fff; font-size: 13px; font-weight: 600; }
+[data-look=dark] .badge { background: #1a6bff; }
+#hsheet .chart i { background: #c9d0db; }
+#hsheet .chart i.top { background: linear-gradient(180deg, var(--blue-hi), var(--blue)); }
+[data-look=dark] #hsheet .chart i:not(.top) { background: #3b4455; }
 .big2 { display: grid; grid-template-columns: 1fr 44px; align-items: center; padding: 10px 8px 10px 18px; border-radius: 28px; }
 #gdo .big2 label { padding: 0; border-radius: 0; outline: 0; white-space: nowrap; font-size: 15px; font-weight: 500; color: var(--soft); }
 .big2 input { display: block; width: 100%; padding: 0; border: 0; outline: 0; background: none; font-size: 44px; line-height: 1.2; font-weight: 700; letter-spacing: -.04em; color: var(--ink); caret-color: var(--blue); }
@@ -453,7 +463,7 @@ dialog[open] { animation: up .42s var(--ease); }
     <button class="work glass" id="go-pull"><svg class="fig" id="fig-pull" aria-hidden="true"></svg><span><b>Back and biceps</b><small id="last-pull"></small></span><svg class="i" viewBox="0 0 24 24"><path d="M9.500 6l6 6-6 6"/></svg></button>
     <button class="work glass" id="go-push"><svg class="fig" id="fig-push" aria-hidden="true"></svg><span><b>Chest and triceps</b><small id="last-push"></small></span><svg class="i" viewBox="0 0 24 24"><path d="M9.500 6l6 6-6 6"/></svg></button>
     <button class="work glass" id="go-legs"><svg class="fig" id="fig-legs" aria-hidden="true"></svg><span><b>Legs</b><small id="last-legs"></small></span><svg class="i" viewBox="0 0 24 24"><path d="M9.500 6l6 6-6 6"/></svg></button>
-    <section id="gprog"><h2>Getting stronger</h2><p class="note">Final weight each time, and the change since you started.</p><div id="gproglist"></div></section>
+    <section id="gprog"><h2>Your lifts</h2><p class="note">Final weight each time, and the change since you started. Tap one for its full log.</p><div id="gproglist"></div><button id="gmorelifts">Show all</button></section>
     <section><h2>Past workouts</h2><p class="note" id="gnone">Workouts show up here once you finish an exercise.</p><div id="gpast"></div><button id="gmoreold">Show more</button></section>
   </div>
   <div id="gwork">
@@ -462,11 +472,13 @@ dialog[open] { animation: up .42s var(--ease); }
     <div id="gpickbox"><div class="seg glass" id="gstages"></div><div id="glist"></div></div>
     <div id="gdo">
       <p id="ghow"></p><p id="glast"></p>
+      <button class="glass" id="gbase" aria-label="See every time you did this exercise"></button>
       <div class="two">
         <div class="big2 glass"><label><span id="gwlabel"></span><input id="gw" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="0"></label><div><button data-add="w 5" aria-label="5 pounds more"><svg class="i" viewBox="0 0 24 24"><path d="M12 5.500v13M5.500 12h13"/></svg></button><button data-add="w -5" aria-label="5 pounds less"><svg class="i" viewBox="0 0 24 24"><path d="M5.500 12h13"/></svg></button></div></div>
         <div class="big2 glass"><label>Reps<input id="gr" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="0"></label><div><button data-add="r 1" aria-label="One more rep"><svg class="i" viewBox="0 0 24 24"><path d="M12 5.500v13M5.500 12h13"/></svg></button><button data-add="r -1" aria-label="One less rep"><svg class="i" viewBox="0 0 24 24"><path d="M5.500 12h13"/></svg></button></div></div>
       </div>
       <div id="gplan" aria-label="Weight for each set"></div>
+      <p id="gcmp" role="status"></p>
       <p id="gburn"></p>
       <div class="line"><span>Sets</span><button id="gless" data-add="sets -1" aria-label="One less set"><svg class="i" viewBox="0 0 24 24"><path d="M5.500 12h13"/></svg></button><b id="gsets"></b><button id="gmore" data-add="sets 1" aria-label="One more set"><svg class="i" viewBox="0 0 24 24"><path d="M12 5.500v13M5.500 12h13"/></svg></button></div>
       <div class="line"><span>Added each set</span><div class="seg" id="gstep"><button data-s="5">5 lb</button><button data-s="10">10 lb</button></div></div>
@@ -524,6 +536,16 @@ dialog[open] { animation: up .42s var(--ease); }
     <dl id="wfacts"></dl>
     <dl class="lifts" id="wlist"></dl>
     <button id="wdel">Delete workout</button>
+  </div>
+</dialog>
+
+<dialog id="hsheet" aria-labelledby="htitle">
+  <div class="head"><button id="hclose">Close</button><h2 id="htitle"></h2><span></span></div>
+  <div class="body">
+    <dl id="hfacts"></dl>
+    <div id="hgraph"><p class="note" id="hnote"></p><div class="chart low" id="hbars"></div><div class="axis" id="haxis"></div></div>
+    <h2>Every time</h2>
+    <dl class="lifts" id="hlog"></dl>
   </div>
 </dialog>
 
@@ -1481,7 +1503,7 @@ grip.addEventListener('touchstart', e => e.preventDefault(), {passive: false});
 $('orb').onclick = e => { if (e.target !== grip) spin += (Math.random() < .5 ? -1 : 1) * 3; };
 
 /* Extra calories from exercise. Each set counts the energy to lift the weight, plus your body where it moves too, and a
-   little for your raised heart rate around the set. Muscles turn about a fifth of what they burn into movement.
+   little for your raised heart rate around the set, which runs higher the closer the set is to your best. Muscles turn about a fifth of what they burn into movement.
    MOVED lists how far the weight travels each rep in metres, and the share of your body that goes with it. First match wins. */
 const MOVED = [
   [/inverted-row/, .4, .6], [/pull-up$|chin-up/, .5, .95], [/push-up/, .35, .64], [/^dip$|bench-dip/, .4, .95], [/low-dip/, .35, .6],
@@ -1496,17 +1518,28 @@ const REACH = {lats: .55, mid: .45, rdelt: .5, blong: .4, bshort: .4, brach: .4,
 // Reps are counted for one side, and the other side does the same again
 const SIDES = /one-arm|one-leg|single-leg|lunge|split-squat|step-up|pistol|cossack|kickback|side-kick|donkey-kick|hydrant|clamshell|side-lying|lying-adduction|cable-adduction|knee-raise|bayesian|meadows|landmine|^standing-curl|cable-leg-curl/;
 const bodyLb = () => goals().plan?.weight || 170;
-function burned(l, body = bodyLb()) {
+const moved = ex => MOVED.find(m => m[0].test(ex.id)) ?? [0, REACH[ex.main[0]] ?? .35, 0];
+// How strong a set was: the most you could likely lift once (Epley). Bodyweight moves count the part of you that moves.
+const strength = (ex, weight, reps, body) => (weight + (ex.kind === 'w' ? body * moved(ex)[2] : 0)) * (1 + reps / 30);
+const strongest = (l, body) => strength(EX[l.ex], l.weight, l.reps, body);
+const past = l => lifts().filter(x => x.ex === l.ex && x.session !== l.session && (!l.at || x.at < l.at));
+// best is your strongest set before this one; with nothing to compare to, every set counts as a normal effort
+function burned(l, best, body = bodyLb()) {
   const ex = EX[l.ex], kg = .4536, set = body * kg * .04;
   if (!l.reps) return 0;
-  const [, far, share] = MOVED.find(m => m[0].test(ex.id)) ?? [0, REACH[ex.main[0]] ?? .35, 0];
+  const [, far, share] = moved(ex);
   const hands = ex.kind === 'd' ? 2 : 1, sides = SIDES.test(ex.id) && (ex.kind !== 'd' || share) ? 2 : 1;
-  return setsOf(l).reduce((t, w) => t + set + (ex.id === 'farmer-walk' ? (body + w * 2) * kg * .00045 * l.reps   // reps are steps here
+  return setsOf(l).reduce((t, w) => t + set * (best ? Math.min(1.25, Math.max(.7, .1 + strength(ex, w, l.reps, body) / best)) : 1)
+    + (ex.id === 'farmer-walk' ? (body + w * 2) * kg * .00045 * l.reps   // reps are steps here
     : (w * hands + body * share) * kg * 9.81 * far * l.reps * sides / 4184 * 6), 0);
 }
 // Whole calories per exercise, so the parts always add up to the total
-const extra = l => Math.round(burned(l));
-const earned = () => { const o = {}, body = bodyLb(); for (const l of lifts()) { const d = l.at.slice(0, 10); o[d] = (o[d] ?? 0) + Math.round(burned(l, body)); } return o; };
+const extra = (l, old = past(l)) => { const body = bodyLb(); return Math.round(burned(l, Math.max(0, ...old.map(x => strongest(x, body))), body)); };
+const earned = () => {
+  const o = {}, top = {}, body = bodyLb();
+  for (const l of lifts()) { const d = l.at.slice(0, 10); o[d] = (o[d] ?? 0) + Math.round(burned(l, top[l.ex], body)); top[l.ex] = Math.max(top[l.ex] ?? 0, strongest(l, body)); }
+  return o;
+};
 // Goals saved before exercise counted had a gym day and a rest day number. The rest day one is the goal without exercise.
 const baseGoal = () => { const g = goals(); return g.rest || g.cal; };
 const calGoal = (d, got = earned()) => baseGoal() && baseGoal() + (got[d] ?? 0);
@@ -1795,11 +1828,42 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const before = (ex, l) => lifts().filter(x => x.ex === ex && x.session !== l.session && (!l.at || x.at < l.at)).pop();
 // Unweighted bodyweight moves progress by reps
 const gain = (now, old) => { if (!old) return ''; const w = +(now.weight - old.weight).toFixed(2), r = now.reps - old.reps; return w > 0 ? `${w} lb more than last time` : !w && r > 0 ? `${plural(r, 'more rep')} than last time` : ''; };
+const heaviest = list => list.reduce((a, l) => !a || l.weight > a.weight || (l.weight === a.weight && l.reps > a.reps) ? l : a, null);
+// A new best is more weight than ever, or more reps than ever at that weight or heavier while also being the strongest set yet
+function newBest(l, old) {
+  if (!old.length || !l.reps) return '';
+  const top = heaviest(old), body = bodyLb();
+  if (l.weight > top.weight) return `New heaviest, ${+(l.weight - top.weight).toFixed(2)} lb over your best`;
+  return l.reps > Math.max(0, ...old.filter(x => x.weight >= l.weight).map(x => x.reps)) && strongest(l, body) > Math.max(...old.map(x => strongest(x, body))) ? `Most reps yet${l.weight ? ` at ${l.weight} lb` : ''}` : '';
+}
+function against(l, old) {
+  const last = old.at(-1); if (!last) return '';
+  const w = +(l.weight - last.weight).toFixed(2), n = l.reps - last.reps;
+  return [w && `${Math.abs(w)} lb ${w > 0 ? 'more' : 'less'}`, n && `${plural(Math.abs(n), `${n > 0 ? 'more' : 'fewer'} rep`)}`].filter(Boolean).join(', ').replace(/$/, w || n ? ' than last time' : 'Same as last time');
+}
+// Only sets of 12 reps or fewer say much about a one-rep max
+const oneRep = (list, ex) => ex.kind === 'w' ? 0 : Math.round(Math.max(0, ...list.filter(l => l.weight && l.reps && l.reps <= 12).map(l => l.reps === 1 ? l.weight : strength(ex, l.weight, l.reps, 0))) / 5) * 5;
+const short = l => `${l.weight || (EX[l.ex].kind === 'w' ? 'Body' : 0)} × ${l.reps}`;
+function openHistory(id) {
+  const ex = EX[id], all = lifts().filter(l => l.ex === id); if (!all.length) return;
+  const reps = all.every(l => !l.weight), v = all.map(l => reps ? l.reps : l.weight), unit = reps ? 'reps' : 'lb', max = oneRep(all, ex), top = heaviest(all), high = Math.max(...v);
+  const rows = all.map((l, i) => { const old = all.slice(0, i).filter(x => x.session !== l.session); return {l, best: newBest(l, old), cal: extra(l, old)}; });
+  const lbs = l => sum(setsOf(l).map(w => ({w})), 'w') * l.reps * (ex.kind === 'd' ? 2 : 1), most = Math.max(...all.map(lbs));
+  $('htitle').textContent = ex.name;
+  $('hfacts').innerHTML = [['Best', `${lb(top.weight, ex)} for ${plural(top.reps, 'rep')}`], ...(max ? [['Estimated one-rep max', `${max} lb`]] : []), ...(most ? [['Most lifted in one workout', `${fmt(most)} lb`]] : []), ['Times done', all.length], ['Calories earned', `+${fmt(sum(rows, 'cal'))}`]].map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
+  const bars = v.slice(-20), at = all.slice(-20);
+  $('hgraph').hidden = all.length < 2;
+  $('hnote').textContent = `${reps ? 'Reps' : 'Final weight'} each time. Your best, ${high} ${unit}, is in blue.`;
+  $('hbars').innerHTML = bars.map(x => `<span><i class="${x === high ? 'top' : ''}" style="height:${high ? x / high * 100 : 0}%"></i></span>`).join('');
+  $('haxis').innerHTML = [at[0], at.at(-1)].map(l => `<span>${esc(say(l.at.slice(0, 10), {month: 'short', day: 'numeric'}))}</span>`).join('');
+  $('hlog').innerHTML = rows.reverse().map(({l, best, cal}) => `<div><dt><b>${esc(say(l.at.slice(0, 10), {weekday: 'short', month: 'short', day: 'numeric', ...(l.at.slice(0, 4) === today().slice(0, 4) ? {} : {year: 'numeric'})}))}${best ? '<span class="badge">New best</span>' : ''}</b>${esc(setText(l))}</dt><dd>${esc(lb(l.weight, ex))}<small>${plural(l.reps, 'rep')}, +${cal} cal</small></dd></div>`).join('');
+  $('hsheet').showModal(); $('hsheet').scrollTop = 0; document.activeElement?.blur();
+}
 const setText = l => { const w = setsOf(l); return l.sets === 1 ? '1 set' : w.every(x => x === w[0]) ? `${l.sets} sets` : `${l.sets} sets: ${w.join(', ')}`; };
 const spark = v => { const top = Math.max(...v), low = Math.min(...v) * .75; return `<span class="spark">${v.map(x => `<i style="height:${top > low ? 18 + (x - low) / (top - low) * 82 : 60}%"></i>`).join('')}</span>`; };
 const liftRow = l => `<div><dt><b>${esc(EX[l.ex].name)}</b>${esc(setText(l))}</dt><dd>${esc(lb(l.weight, EX[l.ex]))}<small>${plural(l.reps, 'rep')}, +${extra(l)} cal</small></dd></div>`;
 const tick = '<svg class="i" viewBox="0 0 24 24"><path d="M5.500 12.500l4.500 4.500 8.500-10"/></svg>';
-let gpick = null, gonly = null, listed = '', gmoving = 0, gshown = 8, wopen = null;
+let gpick = null, gonly = null, listed = '', gmoving = 0, gshown = 8, gall = false, wopen = null;
 
 function paint(svg, side, box, o) {
   const key = side + box;
@@ -1811,7 +1875,7 @@ function drawPair(id, work, done) { const [, html, go] = pair(work, done); if ($
 const keepGym = () => { if (store.gym) store.gym.touched = Date.now(); try { keep(); } catch {} };
 const facts = (list, work) => {
   const all = WORK[work].stages.flatMap(s => s.m), got = covered(list), up = list.filter(l => gain(l, before(l.ex, l))).length, old = list.filter(l => before(l.ex, l)).length;
-  return [['Muscles worked', `${all.filter(m => got.has(m)).length} of ${all.length}`], ['Exercises', list.length], ['Sets', sum(list, 'sets')], ['Calories earned', `+${fmt(list.reduce((a, l) => a + extra(l), 0))}`], ...(old ? [['Beat last time', `${up} of ${old}`]] : [])].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  return [['Muscles worked', `${all.filter(m => got.has(m)).length} of ${all.length}`], ['Exercises', list.length], ['Sets', sum(list, 'sets')], ['Calories earned', `+${fmt(list.reduce((a, l) => a + extra(l), 0))}`], ...(old ? [['Beat last time', `${up} of ${old}`], ['New bests', list.filter(l => newBest(l, past(l))).length]] : [])].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
 };
 
 function drawGym() {
@@ -1832,13 +1896,17 @@ function drawGym() {
     paint($('gfig'), s.side, s.box, {on: ex.main, help: ex.help, done});
     $('gmove').dataset.move = g.ex; animate();
     $('ghow').textContent = ex.how;
-    $('glast').textContent = old ? `Last time: ${lb(old.weight, ex)} for ${plural(old.reps, 'rep')}, ${ago(old.at.slice(0, 10))}` : 'First time logging this one';
+    const log = past({ex: g.ex, session: g.session, at: now?.at ?? g.at}), top = heaviest(log), max = oneRep(log, ex);
+    $('glast').hidden = !!old; $('glast').textContent = 'First time logging this one. It becomes your baseline.';
+    $('gbase').hidden = !old;
+    if (old) $('gbase').innerHTML = [['Last time', short(old), ago(old.at.slice(0, 10))], ['Your best', short(top), ago(top.at.slice(0, 10))], max ? ['One-rep max', `${max} lb`, 'estimate'] : ['Times done', log.length, 'so far']].map(([a, b, c]) => `<span>${a}<b>${esc(b)}</b>${esc(c)}</span>`).join('') + '<svg class="i" viewBox="0 0 24 24"><path d="M9.500 6l6 6-6 6"/></svg>';
     $('gwlabel').textContent = {d: 'Each hand, lb', w: 'Added lb'}[ex.kind] ?? 'Final weight'; $('gw').classList.toggle('long', $('gw').value.length > 3);
     $('gsets').textContent = d.sets; $('gless').disabled = d.sets <= 1; $('gmore').disabled = d.sets >= 8;
     press('gstep', 's', d.step);
     $('gplan').innerHTML = d.weight || ex.kind === 'w' ? setsOf(d).map((x, i, a) => `<span${i === a.length - 1 ? ' class="last"' : ''}>${ex.kind === 'w' && !x ? 'Body' : x}<small>${d.reps ? `× ${d.reps}` : `Set ${i + 1}`}</small></span>`).join('') : '';
-    const plus = d.reps && (d.weight || ex.kind === 'w') ? extra({...d, ex: g.ex}) : 0;
-    $('gburn').hidden = !plus; $('gburn').textContent = `About ${plus} extra calories today`;
+    const on = d.reps && (d.weight || ex.kind === 'w'), plus = on ? extra({...d, ex: g.ex}, log) : 0, best = on ? newBest({...d, ex: g.ex}, log) : '';
+    $('gcmp').hidden = !on || !old; $('gcmp').className = best ? 'up' : ''; $('gcmp').textContent = best || (on ? against(d, log) : '');
+    $('gburn').hidden = !plus; $('gburn').textContent = `About ${plus} extra calories`;
     $('gremove').hidden = !now;
     return act(now ? 'Update' : 'Done', true, !(d.reps && (d.weight || ex.kind === 'w')));
   }
@@ -1896,11 +1964,11 @@ function drawGymHome(g, mine) {
     paint($(`fig-${k}`), w.side, w.box, {done: new Set(w.stages.flatMap(s => s.m))});
     $(`last-${k}`).textContent = g?.work === k ? `In progress, ${plural(mine.length, 'exercise')} done` : last ? `Last done ${ago(last.at.slice(0, 10))}` : 'Not done yet';
   }
-  const hist = Object.values(all.reduce((o, l) => { (o[l.ex] ??= []).push(l); return o; }, {})).filter(h => h.length > 1).sort((a, b) => a.at(-1).at < b.at(-1).at ? 1 : -1).slice(0, 8);
-  $('gprog').hidden = !hist.length;
-  $('gproglist').innerHTML = hist.map(h => {
+  const hist = Object.values(all.reduce((o, l) => { (o[l.ex] ??= []).push(l); return o; }, {})).sort((a, b) => a.at(-1).at < b.at(-1).at ? 1 : -1);
+  $('gprog').hidden = !hist.length; $('gmorelifts').hidden = gall || hist.length <= 8;
+  $('gproglist').innerHTML = (gall ? hist : hist.slice(0, 8)).map(h => {
     const ex = EX[h[0].ex], reps = h.every(l => !l.weight), v = h.map(l => reps ? l.reps : l.weight), d = +(v.at(-1) - v[0]).toFixed(2), unit = reps ? ' reps' : ' lb';
-    return `<div class="row"><span class="n">${esc(ex.name)}</span>${spark(v.slice(-10))}<span class="v">${v.at(-1)}${unit}<small>${d > 0 ? `up ${d}` : d < 0 ? `down ${-d}` : 'no change'}${d ? unit : ''}</small></span></div>`;
+    return `<button class="row" data-ex="${ex.id}"><span class="n">${esc(ex.name)}</span>${spark(v.slice(-10))}<span class="v">${v.at(-1)}${unit}<small>${h.length < 2 ? 'done once' : d > 0 ? `up ${d}` : d < 0 ? `down ${-d}` : 'no change'}${d ? unit : ''}</small></span></button>`;
   }).join('');
   const past = Object.values(by).sort((a, b) => a.at(-1).at < b.at(-1).at ? 1 : -1);
   $('gnone').hidden = past.length > 0; $('gmoreold').hidden = past.length <= gshown;
@@ -1920,9 +1988,9 @@ function saveLift() {
   const g = store.gym, d = draftLift(), old = lifts().find(l => l.session === g.session && l.ex === g.ex);
   const rec = {id: old?.id ?? crypto.randomUUID(), kind: 'lift', at: old?.at ?? g.at ?? stamp(new Date()), session: g.session, work: g.work, ...d};
   try { put(rec); } catch { toast('This phone’s storage is full, so that didn’t save.'); return; }
-  const more = gain(rec, before(rec.ex, rec));
+  const more = newBest(rec, past(rec)) || gain(rec, before(rec.ex, rec));
   goGym({ex: null, draft: null});
-  toast(`+${extra(rec)} calories${more ? `, ${more}` : ''}`, () => put(old ?? {id: rec.id, deleted: true}));
+  toast(more ? `${more}. +${extra(rec)} calories` : `+${extra(rec)} calories`, () => put(old ?? {id: rec.id, deleted: true}));
 }
 const setDraft = o => { Object.assign(store.gym.draft, o); loadLift(); keepGym(); draw(); };
 
@@ -1958,6 +2026,10 @@ for (const b of document.querySelectorAll('[data-add]')) b.onclick = () => {
 };
 $('gstep').onclick = e => { const s = Number(e.target.dataset.s); if (s) setDraft({step: s}); };
 $('gremove').onclick = () => { const g = store.gym, old = lifts().find(l => l.session === g.session && l.ex === g.ex); put({id: old.id, deleted: true}); goGym({ex: null, draft: null}); toast(`${EX[old.ex].name} removed`, () => put(old)); };
+$('gmorelifts').onclick = () => { gall = true; draw(); };
+$('gproglist').onclick = e => { const b = e.target.closest('[data-ex]'); if (b) openHistory(b.dataset.ex); };
+$('gbase').onclick = () => openHistory(store.gym.ex);
+$('hclose').onclick = () => $('hsheet').close();
 $('gmoreold').onclick = () => { gshown += 20; draw(); };
 $('gpast').onclick = e => {
   const id = e.target.closest('.row')?.dataset.id; if (!id) return;
@@ -2082,7 +2154,7 @@ $('export').onclick = () => saveCsv('meals', 'date,time,calories,protein_g,name,
 $('exportg').onclick = () => saveCsv('workouts', 'date,time,workout,exercise,final_weight_lb,reps,sets,weight_of_each_set_lb,extra_calories', lifts().map(l => [l.at.slice(0, 10), l.at.slice(11), WORK[l.work].name, EX[l.ex].name, l.weight, l.reps, l.sets, setsOf(l).join(' '), extra(l)]));
 
 /* Pull a sheet down by its top edge to close it */
-for (const box of [$('sheet'), $('wsheet'), $('gsheet'), $('psheet'), $('csheet')]) {
+for (const box of [$('sheet'), $('wsheet'), $('hsheet'), $('gsheet'), $('psheet'), $('csheet')]) {
   const head = box.querySelector('.head'); let y = null;
   const move = d => { box.style.transform = d ? `translateY(${d}px)` : ''; };
   head.onpointerdown = e => { if (!e.target.closest('button')) { y = e.clientY; head.setPointerCapture(e.pointerId); box.style.transition = 'none'; } };
