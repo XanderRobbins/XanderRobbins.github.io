@@ -11,6 +11,17 @@
 <meta name="apple-mobile-web-app-title" content="Meals">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Meals</title>
+<script>
+// Light, dark, or the phone's own setting. Runs before the first paint so the app never flashes the wrong one.
+const LOOK = 'meals.look', night = matchMedia('(prefers-color-scheme: dark)');
+let lookPick = ''; try { lookPick = localStorage.getItem(LOOK) ?? ''; } catch {}
+function applyLook() {
+  const look = lookPick === 'light' || lookPick === 'dark' ? lookPick : night.matches ? 'dark' : 'light';
+  document.documentElement.dataset.look = look;
+  document.querySelector('meta[name=theme-color]').content = look === 'dark' ? '#0c0f15' : '#ffffff';
+}
+applyLook(); night.addEventListener('change', applyLook);
+</script>
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <style>
@@ -211,7 +222,7 @@ dialog[open] { animation: up .42s var(--ease); }
 .tall:focus-within { outline: 2px solid var(--blue); }
 #psheet .two { gap: 12px; }
 #psheet .two input { font-size: 38px; }
-#psheet .seg, #kind { background: rgba(226,231,239,.7); }
+#psheet .seg, #look, #kind { background: rgba(226,231,239,.7); }
 #psheet .seg button { padding: 0 4px; }
 #pout { display: flex; justify-content: space-around; gap: 8px; padding: 16px 8px; border-radius: 28px; text-align: center; font-size: 15px; color: var(--soft); }
 #pout b { display: block; font-size: 28px; line-height: 1.2; letter-spacing: -.03em; color: var(--blue-lo); }
@@ -309,6 +320,61 @@ dialog[open] { animation: up .42s var(--ease); }
 #toast { position: fixed; inset: auto 16px calc(max(env(safe-area-inset-bottom), 16px) + 74px); max-width: 360px; margin: auto; display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 4px 8px 4px 20px; border-radius: 26px; font-weight: 600; }
 #toast button { color: var(--blue); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+/* Dark mode: the same glass at night. Everything above is the light look; this only changes colours. */
+:root[data-look=dark] {
+  color-scheme: dark;
+  --ink: #f1f4f9; --soft: #a0a9b8; --faint: #6b7484; --line: #262c37; --fill: #1b202a;
+  --blue: #5a9dff; --blue-hi: #7fbaff; --blue-lo: #9cc8ff;
+  --bg: #0c0f15; --wash: #15244a; --pill: #384152; --edge: #0c0f15; --hollow: #4b5464;
+}
+[data-look=dark] body { background: var(--bg); }
+[data-look=dark] .glass { background: linear-gradient(180deg, rgba(52,61,78,.72), rgba(26,31,42,.6)); box-shadow: inset 0 1px 1px rgba(255,255,255,.1), 0 14px 34px -8px rgba(0,0,0,.6), 0 2px 6px rgba(0,0,0,.3); }
+[data-look=dark] .glass::after { background: linear-gradient(150deg, rgba(255,255,255,.34), rgba(150,170,210,.14) 32%, rgba(150,170,210,.06) 60%, rgba(255,255,255,.2)); }
+[data-look=dark] .glass.blue { background: linear-gradient(180deg, #3d8dff, #0a66ff 58%, #0758e6); box-shadow: inset 0 1px 1px rgba(255,255,255,.4), 0 12px 26px -6px rgba(10,102,255,.45); }
+[data-look=dark] #today { background: radial-gradient(90% 420px at 50% 170px, var(--wash), transparent 72%), var(--bg); }
+[data-look=dark] #trends { background: radial-gradient(100% 300px at 100% 0, var(--wash), transparent 72%), var(--bg); }
+[data-look=dark] #gym, [data-look=dark] #checks { background: radial-gradient(100% 340px at 50% 0, var(--wash), transparent 74%), var(--bg); }
+[data-look=dark] dialog { background: radial-gradient(100% 260px at 50% 0, #18233c, transparent 75%), #11151d; }
+[data-look=dark] dialog::backdrop { background: rgba(0,0,0,.62); }
+[data-look=dark] .head::before { background: #434b5a; }
+[data-look=dark] .seg [aria-pressed=true] { background: var(--pill); box-shadow: 0 2px 8px rgba(0,0,0,.35), inset 0 0 0 .5px rgba(255,255,255,.14); }
+[data-look=dark] #psheet .seg, [data-look=dark] #look, [data-look=dark] #kind, [data-look=dark] #gchips button:not(.done), [data-look=dark] #kideas button { background: #222936; }
+[data-look=dark] #protein i { background: rgba(160,175,205,.2); }
+[data-look=dark] .strip i { border-color: var(--bg); }
+[data-look=dark] .chart.picked button:not([aria-pressed=true]) i:not(.none), [data-look=dark] .spark i:not(:last-child) { background: #3b4455; }
+[data-look=dark] .chart .goal span { background: rgba(12,15,21,.85); }
+[data-look=dark] .two input::placeholder, [data-look=dark] .big2 input::placeholder { color: var(--hollow); }
+[data-look=dark] .shot img { box-shadow: 0 8px 22px -6px rgba(0,0,0,.7); }
+[data-look=dark] .err { background: #2a3241; }
+[data-look=dark] .week [aria-pressed=true], [data-look=dark] #gchips .done { background: #1a6bff; }
+[data-look=dark] #gchips [aria-pressed=true] { box-shadow: 0 0 0 2px var(--bg) inset, 0 0 0 2px var(--blue); }
+[data-look=dark] #gstick::before { background: linear-gradient(180deg, transparent, #0f1628 34px, var(--bg) calc(100% - 10px), transparent); }
+[data-look=dark] #gplan .last { background: #17305e; }
+[data-look=dark] #act:disabled { background: linear-gradient(180deg, #232935, #1a1f29); box-shadow: inset 0 1px 1px rgba(255,255,255,.08), 0 8px 20px -8px rgba(0,0,0,.6); }
+[data-look=dark] .move { background: linear-gradient(180deg, #1d2330, #151a23); box-shadow: inset 0 1px 1px rgba(255,255,255,.08), 0 0 0 1px rgba(150,170,210,.14), 0 12px 24px -10px rgba(0,0,0,.6); }
+[data-look=dark] .work .fig { background: rgba(10,13,19,.5); }
+[data-look=dark] .skin { fill: #2a313e; }
+[data-look=dark] .mu { fill: #505b6e; stroke: var(--edge); }
+[data-look=dark] .mu.rest { fill: #3a4353; }
+[data-look=dark] .mu.help { fill: #28508c; }
+[data-look=dark] .mu.done { fill: #1a6bff; }
+[data-look=dark] .mu.on { fill: #4b9dff; }
+[data-look=dark] #gLit stop:first-child { stop-opacity: .2; }
+[data-look=dark] #kweek i { background: radial-gradient(circle at 38% 28%, #353e4f, #1e2430 62%, #151a23); box-shadow: inset 0 0 0 1px rgba(150,170,210,.22), 0 6px 12px -5px rgba(0,0,0,.6); }
+[data-look=dark] .chk:not([aria-checked=true]) i { background: #171c26; box-shadow: inset 0 0 0 2px #566073; }
+/* The orb: dark glass, lit liquid */
+[data-look=dark] #ticks { stroke: #495264; }
+[data-look=dark] #gGlass stop:nth-child(1) { stop-color: #333d50; }
+[data-look=dark] #gGlass stop:nth-child(2) { stop-color: #1b212d; }
+[data-look=dark] #gGlass stop:nth-child(3) { stop-color: #10141c; }
+[data-look=dark] #gRim stop { stop-color: #8fa3c8; stop-opacity: .6; }
+[data-look=dark] #gRim stop:nth-child(2) { stop-color: #3a4356; }
+[data-look=dark] #gShine stop:first-child { stop-opacity: .32; }
+[data-look=dark] #gShadow stop { stop-color: #0a66ff; }
+[data-look=dark] #pBack { fill: #2a5fb8; }
+[data-look=dark] #shell path { fill: #7fa6e6; fill-opacity: .3; }
+[data-look=dark] #nums g:first-child { fill: var(--ink); }
+[data-look=dark] #dots circle { stroke: var(--bg); }
 </style>
 </head>
 <body>
@@ -504,6 +570,9 @@ dialog[open] { animation: up .42s var(--ease); }
     <div class="line"><span>Daily protein, grams</span><input id="gpro" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="0" aria-label="Daily protein, grams"></div>
     <p class="note">Leave rest days blank to use one number every day.</p>
     <p class="note">Every day starts as a rest day and becomes a gym day when you log a workout. You can also switch it on the Today tab.</p>
+    <h2 id="looktitle">Appearance</h2>
+    <div class="seg" id="look" role="group" aria-labelledby="looktitle"><button data-l="">Auto</button><button data-l="light">Light</button><button data-l="dark">Dark</button></div>
+    <p class="note">Auto follows your phone. This changes right away and stays on this device.</p>
     <h2>Home server</h2>
     <p class="note" id="sstate" role="status"></p>
     <div class="line"><input id="host" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Server address" placeholder="Server address"><button id="connect">Connect</button></div>
@@ -1313,6 +1382,7 @@ Object.assign(MOVES, {
 });
 
 const INK = {skin: ['#e6eaf1', '#c3cbd8'], off: ['#dbe1ea', '#b7c0cf'], help: ['#cfe4ff', '#9cc6ff'], on: ['#5aa9ff', '#0a5cf0'], metal: ['#a9b2c1', '#79849a'], plate: ['#7d879a', '#4d576a'], pad: ['#8e98aa', '#626d81'], frame: ['#d3d9e3', '#b5becc'], wire: ['#9aa4b5', '#9aa4b5']};
+const INK_DARK = {...INK, skin: ['#8490a6', '#566278'], off: ['#8f9bb1', '#606c83'], help: ['#3f6fb5', '#274f8c'], metal: ['#98a2b4', '#66718a'], plate: ['#6d788d', '#434d60'], pad: ['#5d677b', '#3f485a'], frame: ['#465063', '#333c4c'], wire: ['#77829a', '#77829a']};
 const CIRCLE = Array.from({length: 20}, (_, i) => [Math.cos(i * 18 * RAD), Math.sin(i * 18 * RAD)]);
 const blend = (a, b, k) => typeof a === 'number' ? a + ((b ?? a) - a) * k : Array.isArray(a) ? a.map((v, i) => v + ((b?.[i] ?? v) - v) * k) : a;
 function pose(id, k) {
@@ -1347,12 +1417,13 @@ function sketch(cv, id, k) {
   const g = cv.getContext('2d'), [x0, y0, x1, y1] = frameOf(id), z = Math.min((w - 28) / (x1 - x0), (h - 26) / (y1 - y0), h / 1.15), fx = w / 2 - (x0 + x1) / 2 * z, crop = MOVES[id][4]?.from, fy = crop ? h - 2 - y1 * z : h / 2 - (y0 + y1) / 2 * z;
   g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
   const ground = Math.max(y1, 0) * z + fy; if (!MOVES[id][4]?.from) { g.save(); g.translate(w / 2, Math.min(h - 8, ground - 4)); g.scale(1, .1); const sh = g.createRadialGradient(0, 0, 0, 0, 0, w * .4); sh.addColorStop(0, 'rgba(40,56,92,.2)'); sh.addColorStop(1, 'rgba(40,56,92,0)'); g.fillStyle = sh; g.fillRect(-w / 2, -w / 2, w, w); g.restore(); }
+  const dark = document.documentElement.dataset.look === 'dark', ink = dark ? INK_DARK : INK;
   g.lineJoin = 'round';
   for (const q of scene(id, k)) for (const [pts, top] of q.face ? [[q.pts], [q.face, 1]] : [[q.pts]]) {
     const o = outline(pts).map(([x, y]) => [x * z + fx, y * z + fy]), xs = o.map(p => p[0]), ys = o.map(p => p[1]);
-    const l = g.createLinearGradient(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)), [a, b] = INK[q.c]; l.addColorStop(0, a); l.addColorStop(1, b);
+    const l = g.createLinearGradient(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)), [a, b] = ink[q.c]; l.addColorStop(0, a); l.addColorStop(1, b);
     g.beginPath(); o.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.fillStyle = l; g.fill();
-    if (q.c !== 'wire') { g.strokeStyle = top ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.85)'; g.lineWidth = Math.max(.6, z * .0055); g.stroke(); }
+    if (q.c !== 'wire') { g.strokeStyle = dark ? top ? 'rgba(20,25,35,.35)' : 'rgba(20,25,35,.85)' : top ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.85)'; g.lineWidth = Math.max(.6, z * .0055); g.stroke(); }
   }
   if (crop) { const f = g.createLinearGradient(0, h - 46, 0, h); f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, '#000'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = f; g.fillRect(0, h - 46, w, 46); g.globalCompositeOperation = 'source-over'; }
 }
@@ -1509,7 +1580,7 @@ function drawToday() {
   for (const t of $('nums').querySelectorAll('.cap')) t.textContent = cap;
   fill(.2 + .8 * Math.min(1, cal / (g.cal || usual)));   // never empty, so there is always liquid to move
   let hand = '';
-  if (cur === today()) { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(), [a, b] = at(m, 130), [c, d] = at(m, 147); hand = `<path d="M${a} ${b}L${c} ${d}" stroke="#15181e" stroke-width="3" stroke-linecap="round"/>`; }
+  if (cur === today()) { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(), [a, b] = at(m, 130), [c, d] = at(m, 147); hand = `<path d="M${a} ${b}L${c} ${d}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>`; }
   $('dots').innerHTML = hand + [...list].sort((a, b) => b.cal - a.cal).map(m => { const [x, y] = at(mins(m.when), 141), r = Math.min(13, 5 + Math.sqrt(m.cal) / 4.2); return `<circle cx="${x}" cy="${y}" r="${r.toFixed(1)}" fill="url(#gLiquid)" stroke="#fff" stroke-width="2.5"/>`; }).join('');
   $('orb').setAttribute('aria-label', `${fmt(cal)} calories from ${list.length} meals. ${cap}`);
 
@@ -1965,10 +2036,15 @@ $('kideas').onclick = e => { if (e.target.closest('button')) addCheck(e.target.t
 /* Settings sheet */
 function openSettings() {
   $('gcal').value = goals().cal || ''; $('gpro').value = goals().protein || ''; $('grest').value = goals().rest || ''; $('host').value = store.host;
-  drawState(); $('gsheet').showModal(); document.activeElement?.blur();
+  press('look', 'l', lookPick); drawState(); $('gsheet').showModal(); document.activeElement?.blur();
 }
 $('gear').onclick = $('setgoals').onclick = () => openSettings();
 $('gcancel').onclick = () => $('gsheet').close();
+$('look').onclick = e => {
+  const l = e.target.dataset.l; if (l === undefined) return;
+  lookPick = l; applyLook(); press('look', 'l', l);
+  try { l ? localStorage.setItem(LOOK, l) : localStorage.removeItem(LOOK); } catch {}
+};
 $('gsave').onclick = () => {
   const g = goals(), a = num($('gcal').value), b = num($('grest').value), next = {...g, id: 'goals', cal: a || b, rest: a && b !== a ? b : 0, protein: num($('gpro').value, 9999)};
   if (['cal', 'rest', 'protein'].some(k => next[k] !== (g[k] ?? 0))) put(next);
