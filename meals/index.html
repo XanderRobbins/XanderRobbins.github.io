@@ -212,17 +212,15 @@ dialog[open] { animation: up .42s var(--ease); }
 .spark { display: flex; align-items: flex-end; justify-content: flex-end; gap: 3px; height: 30px; }
 .spark i { flex: 0 1 7px; border-radius: 3px; background: #c9d0db; }
 .spark i:last-child { background: var(--blue); }
-#kind { width: 250px; margin: 4px auto 14px; }
-#kind button { min-height: 38px; }
-.week { display: flex; justify-content: space-between; gap: 4px; }
-.week button { width: 44px; padding: 0; border-radius: 50%; background: var(--fill); font-weight: 600; color: var(--soft); }
-.week [aria-pressed=true] { background: var(--blue); color: #fff; }
+#earn { display: block; width: auto; min-height: 44px; margin: 2px auto 12px; font-size: 15px; font-weight: 500; color: var(--soft); }
+#earn b { font-weight: 700; color: var(--blue); }
+#gburn { font-size: 15px; font-weight: 600; text-align: center; color: var(--blue); }
 .tall { border-radius: 26px; padding: 14px 18px; font-size: 15px; font-weight: 500; color: var(--soft); }
 .tall span { display: flex; gap: 10px; }
 .tall:focus-within { outline: 2px solid var(--blue); }
 #psheet .two { gap: 12px; }
 #psheet .two input { font-size: 38px; }
-#psheet .seg, #look, #kind { background: rgba(226,231,239,.7); }
+#psheet .seg, #look { background: rgba(226,231,239,.7); }
 #psheet .seg button { padding: 0 4px; }
 #pout { display: flex; justify-content: space-around; gap: 8px; padding: 16px 8px; border-radius: 28px; text-align: center; font-size: 15px; color: var(--soft); }
 #pout b { display: block; font-size: 28px; line-height: 1.2; letter-spacing: -.03em; color: var(--blue-lo); }
@@ -275,7 +273,6 @@ dialog[open] { animation: up .42s var(--ease); }
 .big2 input::placeholder { color: #c9ced7; }
 .big2:focus-within { outline: 2px solid var(--blue); }
 .big2 button, #gdo .line button { width: 44px; padding: 0; display: grid; place-items: center; color: var(--blue); }
-#gsheet .line #gpro { flex: 0 0 90px; text-align: right; font-size: 20px; font-weight: 700; }
 #gdo .line b { min-width: 22px; text-align: center; color: var(--ink); font-size: 18px; }
 #gdo .line > span { flex: 1; }
 #gstep { background: none; padding: 0; }
@@ -338,7 +335,7 @@ dialog[open] { animation: up .42s var(--ease); }
 [data-look=dark] dialog::backdrop { background: rgba(0,0,0,.62); }
 [data-look=dark] .head::before { background: #434b5a; }
 [data-look=dark] .seg [aria-pressed=true] { background: var(--pill); box-shadow: 0 2px 8px rgba(0,0,0,.35), inset 0 0 0 .5px rgba(255,255,255,.14); }
-[data-look=dark] #psheet .seg, [data-look=dark] #look, [data-look=dark] #kind, [data-look=dark] #gchips button:not(.done), [data-look=dark] #kideas button { background: #222936; }
+[data-look=dark] #psheet .seg, [data-look=dark] #look, [data-look=dark] #gchips button:not(.done), [data-look=dark] #kideas button { background: #222936; }
 [data-look=dark] #protein i { background: rgba(160,175,205,.2); }
 [data-look=dark] .strip i { border-color: var(--bg); }
 [data-look=dark] .chart.picked button:not([aria-pressed=true]) i:not(.none), [data-look=dark] .spark i:not(:last-child) { background: #3b4455; }
@@ -346,7 +343,7 @@ dialog[open] { animation: up .42s var(--ease); }
 [data-look=dark] .two input::placeholder, [data-look=dark] .big2 input::placeholder { color: var(--hollow); }
 [data-look=dark] .shot img { box-shadow: 0 8px 22px -6px rgba(0,0,0,.7); }
 [data-look=dark] .err { background: #2a3241; }
-[data-look=dark] .week [aria-pressed=true], [data-look=dark] #gchips .done { background: #1a6bff; }
+[data-look=dark] #gchips .done { background: #1a6bff; }
 [data-look=dark] #gchips [aria-pressed=true] { box-shadow: 0 0 0 2px var(--bg) inset, 0 0 0 2px var(--blue); }
 [data-look=dark] #gstick::before { background: linear-gradient(180deg, transparent, #0f1628 34px, var(--bg) calc(100% - 10px), transparent); }
 [data-look=dark] #gplan .last { background: #17305e; }
@@ -426,7 +423,7 @@ dialog[open] { animation: up .42s var(--ease); }
   <button class="glass blue" id="add" aria-label="Add meal"><svg class="i" viewBox="0 0 24 24"><path d="M12 5.500v13M5.500 12h13"/></svg></button>
   </div>
 
-  <div class="seg" id="kind" role="group" aria-label="Kind of day"><button data-k="gym">Gym day</button><button data-k="rest">Rest day</button></div>
+  <button id="earn"></button>
 
   <div class="glass" id="protein"><b id="pnum"></b><span id="pleft"></span><button id="setgoals" hidden>Set goals</button><i id="pbar"><u></u></i></div>
 
@@ -470,6 +467,7 @@ dialog[open] { animation: up .42s var(--ease); }
         <div class="big2 glass"><label>Reps<input id="gr" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="0"></label><div><button data-add="r 1" aria-label="One more rep"><svg class="i" viewBox="0 0 24 24"><path d="M12 5.500v13M5.500 12h13"/></svg></button><button data-add="r -1" aria-label="One less rep"><svg class="i" viewBox="0 0 24 24"><path d="M5.500 12h13"/></svg></button></div></div>
       </div>
       <div id="gplan" aria-label="Weight for each set"></div>
+      <p id="gburn"></p>
       <div class="line"><span>Sets</span><button id="gless" data-add="sets -1" aria-label="One less set"><svg class="i" viewBox="0 0 24 24"><path d="M5.500 12h13"/></svg></button><b id="gsets"></b><button id="gmore" data-add="sets 1" aria-label="One more set"><svg class="i" viewBox="0 0 24 24"><path d="M12 5.500v13M5.500 12h13"/></svg></button></div>
       <div class="line"><span>Added each set</span><div class="seg" id="gstep"><button data-s="5">5 lb</button><button data-s="10">10 lb</button></div></div>
       <button id="gremove">Remove from this workout</button>
@@ -542,8 +540,6 @@ dialog[open] { animation: up .42s var(--ease); }
     <label class="line">Reach it by<input id="pby" type="date"></label>
     <h2>Outside the gym, you’re</h2>
     <div class="seg" id="pact"><button data-a="0">Mostly sitting</button><button data-a="1">Walking a bit</button><button data-a="2">On your feet</button></div>
-    <h2>Days you usually train</h2>
-    <div class="week" id="pdays"></div>
     <div class="glass" id="pout" hidden></div>
     <p class="note" id="pmsg" role="status"></p>
   </div>
@@ -564,12 +560,11 @@ dialog[open] { animation: up .42s var(--ease); }
   <div class="body">
     <button class="wide glass blue" id="calc">Work it out from my weight and goal</button>
     <div class="two">
-      <label class="glass">Gym day calories<input id="gcal" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="0"></label>
-      <label class="glass">Rest day calories<input id="grest" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="0"></label>
+      <label class="glass">Daily calories<input id="gcal" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="0"></label>
+      <label class="glass">Protein, grams<input id="gpro" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="0"></label>
     </div>
-    <div class="line"><span>Daily protein, grams</span><input id="gpro" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="0" aria-label="Daily protein, grams"></div>
-    <p class="note">Leave rest days blank to use one number every day.</p>
-    <p class="note">Every day starts as a rest day and becomes a gym day when you log a workout. You can also switch it on the Today tab.</p>
+    <p class="note">This is your goal before exercise. Every exercise you log in the Gym tab adds the calories it burned to that day’s goal.</p>
+    <p class="note" id="gbody"></p>
     <h2 id="looktitle">Appearance</h2>
     <div class="seg" id="look" role="group" aria-labelledby="looktitle"><button data-l="">Auto</button><button data-l="light">Light</button><button data-l="dark">Dark</button></div>
     <p class="note">Auto follows your phone. This changes right away and stays on this device.</p>
@@ -1485,32 +1480,48 @@ grip.onpointerup = grip.onpointercancel = e => { if (e.pointerId === finger) fin
 grip.addEventListener('touchstart', e => e.preventDefault(), {passive: false});
 $('orb').onclick = e => { if (e.target !== grip) spin += (Math.random() < .5 ? -1 : 1) * 3; };
 
-/* Gym days and rest days. A day is a rest day until a workout is logged, unless it was switched by hand on Today. */
-const dayKind = d => store.recs[`day-${d}`]?.kind === 'day' ? store.recs[`day-${d}`].on : null;
-const split = () => { const g = goals(); return !!(g.cal && g.rest && g.rest !== g.cal); };
-const trained = () => new Set(Object.values(store.recs).filter(r => r.kind === 'lift' && !r.deleted).map(r => r.at.slice(0, 10)));
-const isGym = (d, did = trained()) => dayKind(d) ?? did.has(d);
-const calGoal = (d, did) => { const g = goals(); return split() && !isGym(d, did) ? g.rest : g.cal; };
-$('kind').onclick = e => { const k = e.target.dataset.k, d = day ?? today(); if (k) put({id: `day-${d}`, kind: 'day', on: k === 'gym'}); };
-
-let week = new Set();
-const NAMES = Array.from({length: 7}, (_, i) => new Date(2023, 0, 1 + i));
-function drawWeek() {
-  $('pdays').innerHTML = NAMES.map((d, i) => `<button data-d="${i}" aria-pressed="${week.has(i)}" aria-label="${esc(d.toLocaleDateString([], {weekday: 'long'}))}">${esc(d.toLocaleDateString([], {weekday: 'narrow'}))}</button>`).join('');
+/* Extra calories from exercise. Each set counts the energy to lift the weight, plus your body where it moves too, and a
+   little for your raised heart rate around the set. Muscles turn about a fifth of what they burn into movement.
+   MOVED lists how far the weight travels each rep in metres, and the share of your body that goes with it. First match wins. */
+const MOVED = [
+  [/inverted-row/, .4, .6], [/pull-up$|chin-up/, .5, .95], [/push-up/, .35, .64], [/^dip$|bench-dip/, .4, .95], [/low-dip/, .35, .6],
+  [/seated.*calf/, .08, 0], [/press-calf/, .06, 0], [/hack-calf|donkey-calf/, .08, .6], [/calf/, .1, .9],
+  [/shrug/, .1, 0], [/upright-row/, .4, 0], [/y-raise/, .6, 0], [/pull-apart/, .3, .03],
+  [/leg-press/, .32, 0], [/hack-squat/, .4, .6], [/split-squat|lunge|step-up/, .45, .85], [/sissy|nordic|glute-ham/, .45, .5], [/squat/, .55, .8],
+  [/rack-pull/, .3, .3], [/^seated-good-morning/, .3, .35], [/rdl|stiff-leg|good-morning|pull-through/, .45, .45], [/deadlift/, .55, .45], [/swing/, .7, .3],
+  [/glute-bridge|frog-pump/, .2, .4], [/hip-thrust/, .3, .4], [/machine-back-extension/, .4, .2], [/back-extension/, .4, .45], [/superman|bird-dog/, .15, .3],
+  [/ball-curl/, .2, .35], [/band-walk/, .05, .9], [/band-abduction/, .2, .1], [/donkey-kick|hydrant|clamshell|side-lying|lying-adduction/, .4, .1]
+];
+const REACH = {lats: .55, mid: .45, rdelt: .5, blong: .4, bshort: .4, brach: .4, pupper: .42, pmid: .4, plow: .38, tlong: .4, tlat: .38, tmed: .38};
+// Reps are counted for one side, and the other side does the same again
+const SIDES = /one-arm|one-leg|single-leg|lunge|split-squat|step-up|pistol|cossack|kickback|side-kick|donkey-kick|hydrant|clamshell|side-lying|lying-adduction|cable-adduction|knee-raise|bayesian|meadows|landmine|^standing-curl|cable-leg-curl/;
+const bodyLb = () => goals().plan?.weight || 170;
+function burned(l, body = bodyLb()) {
+  const ex = EX[l.ex], kg = .4536, set = body * kg * .04;
+  if (!l.reps) return 0;
+  const [, far, share] = MOVED.find(m => m[0].test(ex.id)) ?? [0, REACH[ex.main[0]] ?? .35, 0];
+  const hands = ex.kind === 'd' ? 2 : 1, sides = SIDES.test(ex.id) && (ex.kind !== 'd' || share) ? 2 : 1;
+  return setsOf(l).reduce((t, w) => t + set + (ex.id === 'farmer-walk' ? (body + w * 2) * kg * .00045 * l.reps   // reps are steps here
+    : (w * hands + body * share) * kg * 9.81 * far * l.reps * sides / 4184 * 6), 0);
 }
-$('pdays').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = Number(b.dataset.d); week.has(i) ? week.delete(i) : week.add(i); drawWeek(); drawPlan(); };
+// Whole calories per exercise, so the parts always add up to the total
+const extra = l => Math.round(burned(l));
+const earned = () => { const o = {}, body = bodyLb(); for (const l of lifts()) { const d = l.at.slice(0, 10); o[d] = (o[d] ?? 0) + Math.round(burned(l, body)); } return o; };
+// Goals saved before exercise counted had a gym day and a rest day number. The rest day one is the goal without exercise.
+const baseGoal = () => { const g = goals(); return g.rest || g.cal; };
+const calGoal = (d, got = earned()) => baseGoal() && baseGoal() + (got[d] ?? 0);
 
-/* Calorie calculator: Mifflin-St Jeor for resting burn, plus daily movement, plus about 250 calories a workout.
+/* Calorie calculator: Mifflin-St Jeor for resting burn, plus daily movement. Workouts are left out, since each one adds its own calories on the day.
    500 calories a day is about a pound a week. */
 let who = {sex: '', active: 0}, plan = null;
 const val = id => parseFloat($(id).value.replace(',', '.')) || 0;
 const lbs = n => +n.toFixed(1);
-function work(v, n) {
+function work(v) {
   if (v.age < 18) return {error: 'This calculator is only for adults. A doctor can help set a goal that fits you.'};
   if (v.age > 100 || v.inches < 48 || v.inches > 90 || v.weight < 70 || v.weight > 800 || v.goal < 70 || v.goal > 800) return {error: 'One of those numbers looks off. Check your age, height and weights.'};
   const least = Math.ceil(18.5 * v.inches ** 2 / 703);
   if (v.goal < least && v.goal <= v.weight) return {error: `That goal is below a healthy weight for your height. The lowest would be about ${least} lb.`};
-  const burn = (10 * v.weight * .453592 + 6.25 * v.inches * 2.54 - 5 * v.age + (v.sex === 'm' ? 5 : -161)) * [1.3, 1.45, 1.6][v.active] + 250 * n / 7;
+  const burn = (10 * v.weight * .453592 + 6.25 * v.inches * 2.54 - 5 * v.age + (v.sex === 'm' ? 5 : -161)) * [1.3, 1.45, 1.6][v.active];
   const gap = v.goal - v.weight, floor = v.sex === 'm' ? 1500 : 1200;
   let rate = 0, slow = false;
   if (gap) {
@@ -1522,8 +1533,7 @@ function work(v, n) {
     if (gap < 0) rate = Math.min(0, Math.max(rate, (Math.min(floor, burn) - burn) / 500));
     slow = Math.abs(rate) < Math.abs(want) - .02;
   }
-  const avg = burn + rate * 500, ten = x => Math.round(x / 10) * 10;
-  const extra = n > 0 && n < 7 ? Math.max(0, Math.min(300, (avg - floor) * 7 / n)) : 0, rest = avg - extra * n / 7;
+  const ten = x => Math.round(x / 10) * 10;
   let text = 'This should keep your weight about where it is.';
   if (gap && Math.abs(rate) < .1) text = 'There’s almost no room to eat less safely. Moving more would help you more than cutting food.';
   else if (gap) {
@@ -1531,22 +1541,21 @@ function work(v, n) {
     const when = end.toLocaleDateString([], {month: 'short', day: 'numeric', year: 'numeric'}), pace = `about ${lbs(Math.abs(rate))} lb a week`;
     text = slow ? `That date is too soon to do safely. At ${pace}, you’d reach ${lbs(v.goal)} lb around ${when}.` : `You’d ${gap < 0 ? 'lose' : 'gain'} ${pace} and reach ${lbs(v.goal)} lb around ${when}.`;
   }
-  return {cal: ten(rest + extra), rest: extra >= 10 ? ten(rest) : 0, protein: Math.round(v.goal * .8 / 5) * 5, burn: ten(burn), text};
+  return {cal: ten(burn + rate * 500), protein: Math.round(v.goal * .8 / 5) * 5, burn: ten(burn), text};
 }
 function drawPlan() {
   press('psex', 's', who.sex); press('pact', 'a', who.active);
   const v = {...who, age: Math.round(val('page')), inches: val('pft') * 12 + val('pin'), weight: val('pnow'), goal: val('pgoal'), by: $('pby').value};
   const full = v.sex && v.age && val('pft') && v.weight && v.goal && (v.by || v.goal === v.weight);
-  plan = full ? {...work(v, week.size), v} : null;
+  plan = full ? {...work(v), v} : null;
   const good = !!plan && !plan.error;
   $('puse').disabled = !good; $('pout').hidden = !good;
-  $('pmsg').textContent = !plan ? 'Fill in everything above to see your numbers.' : plan.error ?? `${plan.text} You burn about ${fmt(plan.burn)} a day. These are estimates, so adjust if the scale disagrees after 2 or 3 weeks.`;
+  $('pmsg').textContent = !plan ? 'Fill in everything above to see your numbers.' : plan.error ?? `${plan.text} You burn about ${fmt(plan.burn)} a day before exercise, and workouts add to your goal on the day. These are estimates, so adjust if the scale disagrees after 2 or 3 weeks.`;
   if (!good) return;
-  $('pout').innerHTML = [[fmt(plan.cal), plan.rest ? 'on gym days' : 'calories a day'], ...(plan.rest ? [[fmt(plan.rest), 'on rest days']] : []), [`${plan.protein} g`, 'protein']].map(([a, b]) => `<span><b>${a}</b>${b}</span>`).join('');
+  $('pout').innerHTML = [[fmt(plan.cal), 'calories a day'], [`${plan.protein} g`, 'protein']].map(([a, b]) => `<span><b>${a}</b>${b}</span>`).join('');
 }
 $('calc').onclick = () => {
   const p = goals().plan;
-  week = new Set(goals().days ?? []); drawWeek();
   who = {sex: p?.sex ?? '', active: p?.active ?? 0};
   $('page').value = p ? new Date().getFullYear() - p.born : ''; $('pft').value = p ? Math.floor(p.inches / 12) : ''; $('pin').value = p ? lbs(p.inches % 12) : '';
   $('pnow').value = p?.weight ?? ''; $('pgoal').value = p?.goal ?? '';
@@ -1559,13 +1568,13 @@ for (const id of ['page', 'pft', 'pin', 'pnow', 'pgoal', 'pby']) $(id).oninput =
 $('pcancel').onclick = () => $('psheet').close();
 $('puse').onclick = () => {
   const {age, ...v} = plan.v;
-  put({id: 'goals', cal: plan.cal, rest: plan.rest, protein: plan.protein, days: [...week].sort(), plan: {...v, born: new Date().getFullYear() - age}});
+  put({id: 'goals', cal: plan.cal, rest: 0, protein: plan.protein, days: goals().days ?? [], plan: {...v, born: new Date().getFullYear() - age}});
   $('psheet').close(); $('gsheet').close(); toast('Goals updated');
 };
 
 function drawToday() {
-  const cur = day ?? today(), map = byDay(), list = (map[cur] ?? []).sort((a, b) => a.when < b.when ? -1 : 1), g = {...goals(), cal: calGoal(cur)};
-  $('kind').hidden = !split(); press('kind', 'k', isGym(cur) ? 'gym' : 'rest');
+  const cur = day ?? today(), map = byDay(), list = (map[cur] ?? []).sort((a, b) => a.when < b.when ? -1 : 1), got = earned(), plus = got[cur] ?? 0, g = {...goals(), cal: calGoal(cur, got)};
+  $('earn').innerHTML = plus ? `${g.cal ? `${fmt(baseGoal())} ` : ''}<b>+ ${fmt(plus)}</b> from exercise` : cur === today() ? 'Log an exercise to earn more calories' : 'No exercise logged';
   const long = say(cur, {month: 'long', day: 'numeric'}), weekday = say(cur, {weekday: 'long'});
   $('dname').textContent = cur === today() ? 'Today' : cur === shift(today(), -1) ? 'Yesterday' : weekday;
   const waiting = store.host && trouble && store.dirty.length;
@@ -1617,11 +1626,11 @@ function drawTrends() {
   $('ltext').textContent = p ? `${p.name}${!p.n ? ', nothing logged' : p.days.length > 1 ? ', daily average' : ''}`
     : !base.length ? 'Nothing logged in this stretch yet.'
     : `${word} a day` + (old.length >= 3 && base.length >= 3 ? Math.abs(diff) < avg * .02 ? `, about the same as ${than}` : `, ${fmt(Math.abs(diff))}${unit} ${diff > 0 ? 'more' : 'less'} than ${than}` : '');
-  const did = trained(), marks = k === 'cal' && split(), dayGoal = b => mean(b.days.map(d => calGoal(d, did)));
-  const goal = marks ? 0 : k === 'cal' ? g.cal || g.rest : g[k], top = Math.max(1, goal * 1.12, marks ? Math.max(g.cal, g.rest) * 1.06 : 0, ...bars.map(b => b.val));
+  const got = earned(), marks = k === 'cal' && !!baseGoal() && span.some(d => got[d]), dayGoal = b => mean(b.days.map(d => calGoal(d, got)));
+  const goal = marks ? 0 : k === 'cal' ? baseGoal() : g[k], top = Math.max(1, goal * 1.12, marks ? Math.max(...bars.map(dayGoal)) * 1.06 : 0, ...bars.map(b => b.val));
   $('chart').className = `chart${bars.length > 13 ? ' many' : ''}${p ? ' picked' : ''}`; $('labels').className = `labels${bars.length > 13 ? ' many' : ''}`;
   $('chart').innerHTML = bars.map((b, i) => `<button data-i="${i}" aria-pressed="${i === picked}" aria-label="${esc(b.name)}: ${b.n ? fmt(b.val) + unit : 'nothing logged'}"><i class="${b.n ? '' : 'none'}" style="height:${b.val / top * 100}%"></i>${marks ? `<u style="bottom:${dayGoal(b) / top * 100}%"></u>` : ''}</button>`).join('') + (goal ? `<div class="goal" style="bottom:${goal / top * 100}%"><span>Goal ${fmt(goal)}${unit}</span></div>` : '');
-  $('marks').hidden = !marks; if (marks) $('marks').textContent = `Lines show your goal: ${fmt(g.cal)} on gym days, ${fmt(g.rest)} on rest days.`;
+  $('marks').hidden = !marks; if (marks) $('marks').textContent = `Lines show your goal: ${fmt(baseGoal())} plus what you earned from exercise.`;
   $('labels').innerHTML = bars.map(b => `<span>${esc(b.label)}</span>`).join('');
 
   const all = base.flatMap(d => map[d]), facts = [];
@@ -1629,8 +1638,9 @@ function drawTrends() {
   if (base.length) {
     let streak = 0; for (let d = map[t] ? t : shift(t, -1); map[d]; d = shift(d, -1)) streak++;
     if (g.protein) facts.push(['Reached protein goal', `${base.filter(d => sum(map[d], 'protein') >= g.protein).length} of ${base.length} days`]);
-    if (g.cal) facts.push(['Within 10% of calorie goal', `${base.filter(d => Math.abs(sum(map[d], 'cal') - calGoal(d, did)) <= calGoal(d, did) * .1).length} of ${base.length} days`]);
-    if (split()) for (const [on, name] of [[true, 'Gym'], [false, 'Rest']]) { const l = base.filter(d => isGym(d, did) === on); if (l.length) facts.push([`${name} day average`, `${fmt(mean(l.map(d => sum(map[d], 'cal'))))} cal`]); }
+    if (baseGoal()) facts.push(['Within 10% of calorie goal', `${base.filter(d => Math.abs(sum(map[d], 'cal') - calGoal(d, got)) <= calGoal(d, got) * .1).length} of ${base.length} days`]);
+    const active = span.filter(d => got[d]); if (active.length) facts.push(['Earned from exercise', `${fmt(active.reduce((a, d) => a + got[d], 0))} cal in ${plural(active.length, 'day')}`]);
+    if (base.some(d => got[d])) for (const [on, name] of [[true, 'Gym'], [false, 'Rest']]) { const l = base.filter(d => !!got[d] === on); if (l.length) facts.push([`${name} day average`, `${fmt(mean(l.map(d => sum(map[d], 'cal'))))} cal`]); }
     const a = mean(base.map(d => Math.min(...map[d].map(m => mins(m.when))))), b = mean(base.map(d => Math.max(...map[d].map(m => mins(m.when)))));
     facts.push(['Usual first meal', clock(Math.round(a))], ['Usual last meal', clock(Math.round(b))], ['Eating window', `${Math.floor((b - a) / 60)} h ${Math.round((b - a) % 60)} min`]);
     facts.push(['Meals a day', (all.length / base.length).toFixed(1)], ['Average meal', `${fmt(mean(all.map(m => m.cal)))} cal, ${fmt(mean(all.map(m => m.protein)))} g`]);
@@ -1754,7 +1764,7 @@ const stopAsk = () => { const c = ctl; ctl = null; c?.abort(); };
 $('shoot').onchange = $('pick').onchange = gotPhoto;
 $('redo').onclick = estimate;
 $('stop').onclick = () => { stopAsk(); $('sname').textContent = 'Stopped'; $('fixrow').hidden = false; busy(false); };
-for (const id of ['cal', 'pro', 'gcal', 'grest', 'gpro']) $(id).oninput = e => { e.target.value = e.target.value.replace(/\..*$/, '').replace(/\D/g, ''); ready(); };
+for (const id of ['cal', 'pro', 'gcal', 'gpro']) $(id).oninput = e => { e.target.value = e.target.value.replace(/\..*$/, '').replace(/\D/g, ''); ready(); };
 $('when').oninput = () => { draft.timed = true; };
 $('again').onclick = e => {
   const m = store.recs[e.target.closest('button')?.dataset.id]; if (!m || ctl) return;
@@ -1787,7 +1797,7 @@ const before = (ex, l) => lifts().filter(x => x.ex === ex && x.session !== l.ses
 const gain = (now, old) => { if (!old) return ''; const w = +(now.weight - old.weight).toFixed(2), r = now.reps - old.reps; return w > 0 ? `${w} lb more than last time` : !w && r > 0 ? `${plural(r, 'more rep')} than last time` : ''; };
 const setText = l => { const w = setsOf(l); return l.sets === 1 ? '1 set' : w.every(x => x === w[0]) ? `${l.sets} sets` : `${l.sets} sets: ${w.join(', ')}`; };
 const spark = v => { const top = Math.max(...v), low = Math.min(...v) * .75; return `<span class="spark">${v.map(x => `<i style="height:${top > low ? 18 + (x - low) / (top - low) * 82 : 60}%"></i>`).join('')}</span>`; };
-const liftRow = l => `<div><dt><b>${esc(EX[l.ex].name)}</b>${esc(setText(l))}</dt><dd>${esc(lb(l.weight, EX[l.ex]))}<small>${plural(l.reps, 'rep')}</small></dd></div>`;
+const liftRow = l => `<div><dt><b>${esc(EX[l.ex].name)}</b>${esc(setText(l))}</dt><dd>${esc(lb(l.weight, EX[l.ex]))}<small>${plural(l.reps, 'rep')}, +${extra(l)} cal</small></dd></div>`;
 const tick = '<svg class="i" viewBox="0 0 24 24"><path d="M5.500 12.500l4.500 4.500 8.500-10"/></svg>';
 let gpick = null, gonly = null, listed = '', gmoving = 0, gshown = 8, wopen = null;
 
@@ -1801,7 +1811,7 @@ function drawPair(id, work, done) { const [, html, go] = pair(work, done); if ($
 const keepGym = () => { if (store.gym) store.gym.touched = Date.now(); try { keep(); } catch {} };
 const facts = (list, work) => {
   const all = WORK[work].stages.flatMap(s => s.m), got = covered(list), up = list.filter(l => gain(l, before(l.ex, l))).length, old = list.filter(l => before(l.ex, l)).length;
-  return [['Muscles worked', `${all.filter(m => got.has(m)).length} of ${all.length}`], ['Exercises', list.length], ['Sets', sum(list, 'sets')], ...(old ? [['Beat last time', `${up} of ${old}`]] : [])].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  return [['Muscles worked', `${all.filter(m => got.has(m)).length} of ${all.length}`], ['Exercises', list.length], ['Sets', sum(list, 'sets')], ['Calories earned', `+${fmt(list.reduce((a, l) => a + extra(l), 0))}`], ...(old ? [['Beat last time', `${up} of ${old}`]] : [])].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
 };
 
 function drawGym() {
@@ -1827,6 +1837,8 @@ function drawGym() {
     $('gsets').textContent = d.sets; $('gless').disabled = d.sets <= 1; $('gmore').disabled = d.sets >= 8;
     press('gstep', 's', d.step);
     $('gplan').innerHTML = d.weight || ex.kind === 'w' ? setsOf(d).map((x, i, a) => `<span${i === a.length - 1 ? ' class="last"' : ''}>${ex.kind === 'w' && !x ? 'Body' : x}<small>${d.reps ? `× ${d.reps}` : `Set ${i + 1}`}</small></span>`).join('') : '';
+    const plus = d.reps && (d.weight || ex.kind === 'w') ? extra({...d, ex: g.ex}) : 0;
+    $('gburn').hidden = !plus; $('gburn').textContent = `About ${plus} extra calories today`;
     $('gremove').hidden = !now;
     return act(now ? 'Update' : 'Done', true, !(d.reps && (d.weight || ex.kind === 'w')));
   }
@@ -1908,12 +1920,9 @@ function saveLift() {
   const g = store.gym, d = draftLift(), old = lifts().find(l => l.session === g.session && l.ex === g.ex);
   const rec = {id: old?.id ?? crypto.randomUUID(), kind: 'lift', at: old?.at ?? g.at ?? stamp(new Date()), session: g.session, work: g.work, ...d};
   try { put(rec); } catch { toast('This phone’s storage is full, so that didn’t save.'); return; }
-  // A new exercise makes it a gym day, even if it was marked as rest earlier
-  const id = `day-${rec.at.slice(0, 10)}`;
-  if (!old && dayKind(rec.at.slice(0, 10)) === false) put({id, deleted: true});
   const more = gain(rec, before(rec.ex, rec));
   goGym({ex: null, draft: null});
-  toast(more || `${EX[rec.ex].name} saved`, () => put(old ?? {id: rec.id, deleted: true}));
+  toast(`+${extra(rec)} calories${more ? `, ${more}` : ''}`, () => put(old ?? {id: rec.id, deleted: true}));
 }
 const setDraft = o => { Object.assign(store.gym.draft, o); loadLift(); keepGym(); draw(); };
 
@@ -2035,9 +2044,11 @@ $('kideas').onclick = e => { if (e.target.closest('button')) addCheck(e.target.t
 
 /* Settings sheet */
 function openSettings() {
-  $('gcal').value = goals().cal || ''; $('gpro').value = goals().protein || ''; $('grest').value = goals().rest || ''; $('host').value = store.host;
+  $('gcal').value = baseGoal() || ''; $('gpro').value = goals().protein || ''; $('host').value = store.host;
+  $('gbody').textContent = goals().plan?.weight ? `Estimates use your weight, ${goals().plan.weight} lb. Update it with the button above.` : 'Estimates assume you weigh 170 lb. Use the button above to enter your own weight.';
   press('look', 'l', lookPick); drawState(); $('gsheet').showModal(); document.activeElement?.blur();
 }
+$('earn').onclick = () => { view = 'gym'; draw(); };
 $('gear').onclick = $('setgoals').onclick = () => openSettings();
 $('gcancel').onclick = () => $('gsheet').close();
 $('look').onclick = e => {
@@ -2046,7 +2057,7 @@ $('look').onclick = e => {
   try { l ? localStorage.setItem(LOOK, l) : localStorage.removeItem(LOOK); } catch {}
 };
 $('gsave').onclick = () => {
-  const g = goals(), a = num($('gcal').value), b = num($('grest').value), next = {...g, id: 'goals', cal: a || b, rest: a && b !== a ? b : 0, protein: num($('gpro').value, 9999)};
+  const g = goals(), next = {...g, id: 'goals', cal: num($('gcal').value), rest: 0, protein: num($('gpro').value, 9999)};
   if (['cal', 'rest', 'protein'].some(k => next[k] !== (g[k] ?? 0))) put(next);
   $('gsheet').close();
 };
@@ -2068,7 +2079,7 @@ async function saveCsv(name, header, rows) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 $('export').onclick = () => saveCsv('meals', 'date,time,calories,protein_g,name,source', meals().sort((a, b) => a.when < b.when ? -1 : 1).map(m => [m.when.slice(0, 10), m.when.slice(11), m.cal, m.protein, m.name, m.source]));
-$('exportg').onclick = () => saveCsv('workouts', 'date,time,workout,exercise,final_weight_lb,reps,sets,weight_of_each_set_lb', lifts().map(l => [l.at.slice(0, 10), l.at.slice(11), WORK[l.work].name, EX[l.ex].name, l.weight, l.reps, l.sets, setsOf(l).join(' ')]));
+$('exportg').onclick = () => saveCsv('workouts', 'date,time,workout,exercise,final_weight_lb,reps,sets,weight_of_each_set_lb,extra_calories', lifts().map(l => [l.at.slice(0, 10), l.at.slice(11), WORK[l.work].name, EX[l.ex].name, l.weight, l.reps, l.sets, setsOf(l).join(' '), extra(l)]));
 
 /* Pull a sheet down by its top edge to close it */
 for (const box of [$('sheet'), $('wsheet'), $('gsheet'), $('psheet'), $('csheet')]) {
